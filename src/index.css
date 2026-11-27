@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-surface: #ffffff;
+  --color-text-primary: #181a27;
+  --color-accent: #c0182e;
+  --color-primary: #c0182e;
+  --color-primary-hover: #a11225;
+  --color-ink: #181a27;
+  --color-ink-muted: #525866;
+  --color-blush: #fdf2f4;
+  --color-border-subtle: #e5e7eb;
+  --color-dispersion-cyan: rgba(14, 165, 233, 0.16);
+  --color-dispersion-amber: rgba(245, 158, 11, 0.14);
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* DraggableTabs active highlight pill styles (required by LiquidGlass TabButton / DraggableTabHighlight) */
+.navbar-highlight-flat {
+  background-color: #c0182e;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(192, 24, 46, 0.22);
+}
+
+.navbar-highlight-active {
+  background-color: #a11225;
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.16),
+    0 4px 12px rgba(192, 24, 46, 0.3);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: rgba(192, 24, 46, 0.15);
+  color: #181a27;
+}

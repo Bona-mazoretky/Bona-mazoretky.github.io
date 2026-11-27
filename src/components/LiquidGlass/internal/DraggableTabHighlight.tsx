@@ -1,0 +1,246 @@
+import { memo, useLayoutEffect, useMemo, type CSSProperties } from "react";
+import { useStore } from "zustand";
+import { useShallow } from "zustand/react/shallow";
+import { animate, motion, useTransform, type MotionValue } from "motion/react";
+import { cn } from "../../../utils/cn";
+import Ripple from "./Ripple";
+import {
+  CAPSULE_HIGHLIGHT_RADIUS,
+  resolveContextHighlightClass,
+} from "./liquidGlassUtils";
+import type { TabOrientation } from "./types";
+import {
+  REF_VELOCITY,
+  computeDragVelocityScaleX,
+  computeTabSnapshotFromSlice,
+  selectTabSnapshotSlice,
+  type ReadonlyTabsStore,
+  type TabGeometry,
+  type TabValue,
+} from "./liquidGlassStore";
+import {
+  BASE_PILL_HEIGHT,
+  BASE_PILL_WIDTH,
+  clampPillScaleXForTrack,
+  computeDragVelocityScaleY,
+  interpolateTabField,
+} from "./tabDragPhysics";
+
+interface DraggableTabHighlightProps {
+  store: ReadonlyTabsStore;
+  getTabGeometries: () => readonly TabGeometry[];
+  orientation: TabOrientation;
+  isMobileNav: boolean;
+  isTouchDevice: boolean;
+  pillTargetValue: TabValue;
+  pillCenterX: MotionValue<number>;
+  smoothDragVelocity: MotionValue<number>;
+  pillOpacity: MotionValue<number>;
+  layoutVersionMv: MotionValue<number>;
+  squishScaleX?: MotionValue<number>;
+  squishScaleY?: MotionValue<number>;
+  scaleX: MotionValue<number>;
+  scaleY: MotionValue<number>;
+  getTabDimensionsForValue: (val: TabValue) => {
+    width: number;
+    height: number;
+  };
+  effectiveRoundedClass: string;
+  contextHighlightClass: string;
+  contextHighlightStyle?: CSSProperties;
+  prefersReducedMotion: boolean | null;
+  rippleX: MotionValue<number>;
+  rippleY: MotionValue<number>;
+  rippleScale: MotionValue<number>;
+  rippleOpacity: MotionValue<number>;
+}
+
+const DraggableTabHighlight = memo(function DraggableTabHighlight({
+  store,
+  getTabGeometries,
+  orientation,
+  isMobileNav,
+  isTouchDevice,
+  pillTargetValue,
+  pillCenterX,
+  smoothDragVelocity,
+  pillOpacity,
+  layoutVersionMv,
+  squishScaleX,
+  squishScaleY,
+  scaleX,
+  scaleY,
+  getTabDimensionsForValue,
+  effectiveRoundedClass,
+  contextHighlightClass,
+  contextHighlightStyle,
+  prefersReducedMotion,
+  rippleX,
+  rippleY,
+  rippleScale,
+  rippleOpacity,
+}: Readonly<DraggableTabHighlightProps>) {
+  const isMotionReduced = Boolean(prefersReducedMotion);
+  const snapshotSlice = useStore(
+    store,
+    useShallow((state) =>
+      selectTabSnapshotSlice(state, pillTargetValue, isTouchDevice),
+    ),
+  );
+
+  const dimensions = getTabDimensionsForValue(pillTargetValue);
+  const snapshot = computeTabSnapshotFromSlice(snapshotSlice, dimensions, {
+    orientation,
+    isMobileNav,
+    prefersReducedMotion: isMotionReduced,
+  });
+
+  useLayoutEffect(() => {
+    if (isMotionReduced) {
+      scaleX.jump(snapshot.targetScaleX);
+      scaleY.jump(snapshot.targetScaleY);
+      return;
+    }
+    animate(scaleX, snapshot.targetScaleX, snapshot.scaleSpring);
+    animate(scaleY, snapshot.targetScaleY, snapshot.scaleSpring);
+    return () => {
+      scaleX.stop();
+      scaleY.stop();
+    };
+  }, [
+    isMotionReduced,
+    scaleX,
+    scaleY,
+    snapshot.targetScaleX,
+    snapshot.targetScaleY,
+    snapshot.scaleSpring,
+  ]);
+
+  const pillX = useTransform(() => pillCenterX.get() - BASE_PILL_WIDTH / 2);
+  const pillY = useTransform(() => {
+    layoutVersionMv.get();
+    const tabs = getTabGeometries();
+    const x = pillCenterX.get();
+    const top = interpolateTabField(x, tabs, "top", 0);
+    const height = interpolateTabField(x, tabs, "height", BASE_PILL_HEIGHT);
+    return top + height / 2 - BASE_PILL_HEIGHT / 2;
+  });
+
+  const totalScaleX = useTransform(() => {
+    layoutVersionMv.get();
+    const tabs = getTabGeometries();
+    const centerX = pillCenterX.get();
+    const width = interpolateTabField(centerX, tabs, "width", 120);
+    const morphX = width / BASE_PILL_WIDTH;
+    const stretchedX = computeDragVelocityScaleX(
+      smoothDragVelocity.get(),
+      Math.max(tabs.length, 1),
+      scaleX.get(),
+      isMotionReduced,
+      REF_VELOCITY,
+    );
+    const squishX = squishScaleX ? squishScaleX.get() : 1;
+    return clampPillScaleXForTrack(
+      centerX,
+      BASE_PILL_WIDTH,
+      morphX * stretchedX * squishX,
+      tabs,
+    );
+  });
+
+  const totalScaleY = useTransform(() => {
+    layoutVersionMv.get();
+    const tabs = getTabGeometries();
+    const height = interpolateTabField(
+      pillCenterX.get(),
+      tabs,
+      "height",
+      BASE_PILL_HEIGHT,
+    );
+    const morphY = height / BASE_PILL_HEIGHT;
+    const stretchedY = computeDragVelocityScaleY(
+      smoothDragVelocity.get(),
+      Math.max(tabs.length, 1),
+      scaleY.get(),
+      isMotionReduced,
+      REF_VELOCITY,
+    );
+    const squishY = squishScaleY ? squishScaleY.get() : 1;
+    return morphY * stretchedY * squishY;
+  });
+
+  const rippleScaleX = useTransform(
+    () => rippleScale.get() / Math.max(totalScaleX.get(), 0.01),
+  );
+  const rippleScaleY = useTransform(
+    () => rippleScale.get() / Math.max(totalScaleY.get(), 0.01),
+  );
+
+  const resolvedClass = resolveContextHighlightClass(
+    contextHighlightClass,
+    snapshot.isNavbarActive,
+  );
+
+  const outerStyle = useMemo(
+    () =>
+      ({
+        width: BASE_PILL_WIDTH,
+        height: BASE_PILL_HEIGHT,
+        x: pillX,
+        y: pillY,
+        opacity: pillOpacity,
+        willChange: snapshot.willChange ? "transform" : "auto",
+      }) as unknown as CSSProperties,
+    [pillOpacity, pillX, pillY, snapshot.willChange],
+  );
+
+  const innerStyle = useMemo(
+    () =>
+      ({
+        "--base-radius": "9999px",
+        "--pill-h": `${BASE_PILL_HEIGHT}px`,
+        "--scale-x": totalScaleX,
+        "--scale-y": totalScaleY,
+        scaleX: totalScaleX,
+        scaleY: totalScaleY,
+        borderRadius: CAPSULE_HIGHLIGHT_RADIUS,
+        transformOrigin: "center center",
+        willChange: snapshot.willChange ? "transform" : "auto",
+        ...contextHighlightStyle,
+      }) as unknown as CSSProperties,
+    [contextHighlightStyle, snapshot.willChange, totalScaleX, totalScaleY],
+  );
+
+  const innerClass = cn(
+    "absolute inset-0 highlight-pill overflow-hidden",
+    effectiveRoundedClass,
+    resolvedClass,
+  );
+
+  return (
+    <motion.span
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute top-0 left-0 z-0 hidden md:block",
+        effectiveRoundedClass,
+      )}
+      style={outerStyle}
+    >
+      <motion.span className={innerClass} style={innerStyle}>
+        {!isMotionReduced ? (
+          <Ripple
+            rippleX={rippleX}
+            rippleY={rippleY}
+            rippleScale={rippleScale}
+            rippleOpacity={rippleOpacity}
+            rippleScaleX={rippleScaleX}
+            rippleScaleY={rippleScaleY}
+          />
+        ) : null}
+      </motion.span>
+    </motion.span>
+  );
+});
+DraggableTabHighlight.displayName = "DraggableTabHighlight";
+
+export default DraggableTabHighlight;
