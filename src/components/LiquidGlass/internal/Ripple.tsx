@@ -21,7 +21,7 @@ function Ripple({
 }: Readonly<RippleProps>) {
   return (
     <motion.span
-      className="pointer-events-none absolute z-10 size-24 rounded-full bg-white blur-subtle mix-blend-screen"
+      className="pointer-events-none absolute z-10 size-24 rounded-full bg-current/20 blur-sm"
       style={
         rippleScaleX && rippleScaleY
           ? {

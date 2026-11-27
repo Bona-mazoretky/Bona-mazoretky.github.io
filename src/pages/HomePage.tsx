@@ -1,150 +1,215 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Bot, Trophy, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { InteractiveGlass } from "../components/LiquidGlass/Glass";
 import { LiquidGlassButton } from "../components/LiquidGlass/Button";
-
-interface FeatureCard {
-  id: string;
-  title: string;
-  description: string;
-  cta: string;
-  to: string;
-  image: string;
-  imageAlt: string;
-  isIllustration?: boolean;
-}
-
-const FEATURE_CARDS: readonly FeatureCard[] = [
-  {
-    id: "club",
-    title: "O klube",
-    description: "Vedúca súboru, trénerky, kategórie a kontakt.",
-    cta: "Zobraziť",
-    to: "/o-klube",
-    image: "/images/club-parade.jpg",
-    imageAlt: "Mažoretky BONA v sprievode s pom-pomami",
-  },
-  {
-    id: "achievements",
-    title: "Úspechy",
-    description: "Tituly z majstrovstiev Slovenska, Európy aj sveta.",
-    cta: "Zobraziť",
-    to: "/uspechy",
-    image: "/images/trophy-medal.jpg",
-    imageAlt: "Zlatý majstrovský pohár a medaila",
-  },
-  {
-    id: "game",
-    title: "Hra",
-    description: "16 kartičiek, 4 kategórie. Zaraďte každú kartičku správne.",
-    cta: "Hrať",
-    to: "/hra",
-    image: "/images/pompom-emblem.jpg",
-    imageAlt: "Ilustrácia červeno-strieborného pom-pomu",
-    isIllustration: true,
-  },
-] as const;
 
 export function HomePage() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10">
-      {/* Hero Banner */}
-      <div className="overflow-hidden rounded-[20px] border border-[#E5E7EB]/80 bg-[#C0182E]">
-        <img
-          src="/images/hero-banner.jpg"
-          alt="BONA Majorettes Považská Bystrica"
-          className="aspect-[16/7] w-full object-cover object-center"
-        />
-      </div>
+    <div>
+      {/* Editorial Asymmetric Hero */}
+      <section className="border-b border-[#E4E2DC] bg-[#FAFAF8]">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_1.15fr] lg:gap-12">
+          <div>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-[#11131C] sm:text-5xl lg:text-[60px]">
+              Mažoretky <span className="text-[#C0182E]">BONA</span>
+              <span className="mt-1 block text-2xl font-bold text-[#11131C]/80 sm:text-3xl lg:text-[34px]">
+                Považská Bystrica
+              </span>
+            </h1>
 
-      {/* Intro & CTA Row */}
-      <section className="mt-8 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#181A27] sm:text-4xl">
-            Mažoretky BONA z Považskej Bystrice
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#525866] sm:text-base">
-            Spoznajte náš súbor, pozrite si naše úspechy a vyskúšajte si hru, v
-            ktorej triedite kartičky tak, ako ich na cvičení triedi robotická
-            ruka.
-          </p>
-        </div>
+            <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-[#525866]">
+              Od roku 1999 reprezentujeme Považskú Bystricu na majstrovstvách
+              Slovenska, Európy aj sveta. Spoznajte náš súbor, výsledky a
+              vyskúšajte si interaktívnu simuláciu robotickej ruky.
+            </p>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
-          <LiquidGlassButton
-            onClick={() => navigate("/hra")}
-            className="!bg-[#C0182E] hover:!bg-[#A11225] !text-white px-6 py-2.5 text-sm font-bold shadow-sm focus-visible:ring-[#C0182E] focus-visible:ring-offset-white"
-          >
-            Zahrať hru
-          </LiquidGlassButton>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <LiquidGlassButton
+                onClick={() => navigate("/hra")}
+                className="!bg-[#C0182E] hover:!bg-[#9E1023] !text-white px-6 py-3 text-sm font-bold shadow-[0_6px_20px_rgba(192,24,46,0.28)] focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#FAFAF8]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  Spustiť hru
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </span>
+              </LiquidGlassButton>
 
-          <LiquidGlassButton
-            onClick={() => navigate("/o-klube")}
-            className="!bg-white hover:!bg-[#FDF2F4] !text-[#181A27] border border-[#181A27] px-6 py-2.5 text-sm font-bold focus-visible:ring-[#181A27] focus-visible:ring-offset-white"
-          >
-            O klube
-          </LiquidGlassButton>
+              <LiquidGlassButton
+                onClick={() => navigate("/o-klube")}
+                className="!bg-white hover:!bg-[#F3F0EA] !text-[#11131C] border border-[#11131C] px-6 py-3 text-sm font-bold focus-visible:ring-[#11131C] focus-visible:ring-offset-[#FAFAF8]"
+              >
+                O klube
+              </LiquidGlassButton>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E4E2DC] pt-5 text-xs font-semibold text-[#525866] sm:text-sm">
+              <span>Založené 1999</span>
+              <span className="text-[#C0182E]" aria-hidden="true">
+                /
+              </span>
+              <span>Majsterky sveta 2024</span>
+              <span className="text-[#C0182E]" aria-hidden="true">
+                /
+              </span>
+              <span>CVČ Považská Bystrica</span>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-[22px] border border-[#11131C]/10 bg-[#C0182E] shadow-[0_24px_60px_rgba(17,19,28,0.14)]">
+            <img
+              src="/images/hero-banner.jpg"
+              alt="BONA Majorettes Považská Bystrica"
+              className="aspect-[16/9] w-full object-cover object-center"
+            />
+          </div>
         </div>
       </section>
 
-      {/* Feature Cards */}
-      <section className="mt-12 pb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight text-[#181A27]">
-          Čo tu nájdete
-        </h2>
+      {/* Asymmetric Editorial Spread (No 3 identical SaaS cards) */}
+      <section className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 sm:py-16">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-[#11131C] sm:text-4xl">
+            Čo tu nájdete
+          </h2>
+          <p className="text-sm text-[#525866]">
+            Súbor, medailové výsledky a interaktívna simulácia.
+          </p>
+        </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {FEATURE_CARDS.map((card) => (
+        <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Primary Spotlight: Robotic Arm Game */}
+          <InteractiveGlass
+            as="article"
+            roundedClass="rounded-2xl"
+            springScale
+            magnetic
+            magneticStrength={0.012}
+            onClick={() => navigate("/hra")}
+            className="w-full cursor-pointer border border-[#232738] !bg-[#11131C] p-6 !text-white shadow-[0_18px_48px_rgba(17,19,28,0.14)] sm:p-8 lg:col-span-7"
+            innerClassName="flex h-full flex-col justify-between gap-6"
+          >
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono-tech text-[11px] font-bold tracking-wider text-white/85 uppercase">
+                <Bot className="size-3.5 text-[#FDE047]" aria-hidden="true" />
+                Dobot Magician · Simulácia
+              </div>
+
+              <h3 className="mt-4 font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-3xl">
+                Zaraď 16 kartičiek s robotickou rukou Dobot
+              </h3>
+              <p className="mt-3 max-w-[48ch] text-sm leading-relaxed text-white/75 sm:text-base">
+                Rovnaký princíp ako na cvičení: každá kartička nesie značku
+                Scene2Model, robotická ruka ju naskenuje, uchopí prísavkou a
+                odloží do jednej zo 4 kategórií.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/pompom-emblem.jpg"
+                  alt=""
+                  className="size-12 rounded-xl bg-white object-contain p-1"
+                />
+                <div className="font-mono-tech text-xs text-white/70">
+                  <div>16 kartičiek · 4 kategórie</div>
+                  <div className="text-[#FDE047]">Manuálny aj Auto režim</div>
+                </div>
+              </div>
+
+              <Link
+                to="/hra"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#C0182E] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#9E1023]"
+              >
+                <span>Hrať simuláciu</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </InteractiveGlass>
+
+          {/* Right Editorial Column: Achievements + Club */}
+          <div className="flex flex-col gap-6 lg:col-span-5">
             <InteractiveGlass
-              key={card.id}
               as="article"
               roundedClass="rounded-2xl"
               springScale
               magnetic
-              magneticStrength={0.015}
-              onClick={() => navigate(card.to)}
-              className="w-full cursor-pointer border border-[#E5E7EB] !bg-white p-5 shadow-[0_1px_2px_rgba(24,26,39,0.04)] transition-colors hover:border-[#D1D5DB]"
-              innerClassName="flex flex-col"
+              magneticStrength={0.012}
+              onClick={() => navigate("/uspechy")}
+              className="w-full flex-1 cursor-pointer border border-[#E4E2DC] !bg-white p-6 transition-colors hover:border-[#11131C]/30"
+              innerClassName="flex items-center justify-between gap-5"
             >
-              <div
-                className={
-                  card.isIllustration
-                    ? "flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-xl bg-[#FDF2F4]"
-                    : "aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#F8FAFC]"
-                }
-              >
-                <img
-                  src={card.image}
-                  alt={card.imageAlt}
-                  className={
-                    card.isIllustration
-                      ? "h-full w-4/5 bg-white object-contain p-2"
-                      : "size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  }
-                />
-              </div>
-
-              <h3 className="mt-4 text-lg font-extrabold text-[#181A27]">
-                {card.title}
-              </h3>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#525866]">
-                {card.description}
-              </p>
-
-              <div className="mt-4">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B45309]">
+                  <Trophy className="size-3.5" aria-hidden="true" />
+                  Kapské Mesto · Liberec · Púchov
+                </div>
+                <h3 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.02em] text-[#11131C]">
+                  Úspechy a tituly
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#525866]">
+                  14 medailových umiestnení z majstrovstiev Slovenska, Európy aj
+                  sveta.
+                </p>
                 <Link
-                  to={card.to}
+                  to="/uspechy"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#C0182E] hover:text-[#A11225] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0182E] focus-visible:ring-offset-2 rounded-md"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#C0182E] hover:text-[#9E1023]"
                 >
-                  <span>{card.cta}</span>
+                  <span>Zobraziť výsledky</span>
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
+
+              <img
+                src="/images/trophy-medal.jpg"
+                alt="Majstrovský pohár a medaila"
+                className="hidden size-24 shrink-0 rounded-xl border border-[#E4E2DC] bg-white object-contain p-1 sm:block"
+              />
             </InteractiveGlass>
-          ))}
+
+            <InteractiveGlass
+              as="article"
+              roundedClass="rounded-2xl"
+              springScale
+              magnetic
+              magneticStrength={0.012}
+              onClick={() => navigate("/o-klube")}
+              className="w-full flex-1 cursor-pointer border border-[#E4E2DC] !bg-[#F3F0EA] p-6 transition-colors hover:border-[#11131C]/30"
+              innerClassName="flex items-center justify-between gap-5"
+            >
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525866]">
+                  <Users className="size-3.5 text-[#C0182E]" aria-hidden="true" />
+                  4 vekové kategórie · 5 tréneriek
+                </div>
+                <h3 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.02em] text-[#11131C]">
+                  O klube BONA
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#525866]">
+                  Vedúca Mgr. Elena Martinková, trénerky, vekové kategórie a
+                  kontakt na CVČ.
+                </p>
+                <Link
+                  to="/o-klube"
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#C0182E] hover:text-[#9E1023]"
+                >
+                  <span>Spoznajte súbor</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <img
+                src="/images/club-parade.jpg"
+                alt="Mažoretky BONA v sprievode"
+                className="hidden size-24 shrink-0 rounded-xl object-cover sm:block"
+              />
+            </InteractiveGlass>
+          </div>
         </div>
       </section>
     </div>

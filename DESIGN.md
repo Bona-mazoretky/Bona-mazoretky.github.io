@@ -21,31 +21,31 @@ colors:
   cat-competition: "#DCFCE7"
 typography:
   display:
-    fontFamily: "Manrope, system-ui, -apple-system, sans-serif"
-    fontSize: "2.5rem"
+    fontFamily: "Bricolage Grotesque, Onest, system-ui, sans-serif"
+    fontSize: "4rem"
     fontWeight: 800
-    lineHeight: 1.12
-    letterSpacing: "-0.025em"
+    lineHeight: 1.02
+    letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Manrope, system-ui, -apple-system, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 800
-    lineHeight: 1.25
-    letterSpacing: "-0.015em"
+    fontFamily: "Bricolage Grotesque, Onest, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.12
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Manrope, system-ui, -apple-system, sans-serif"
+    fontFamily: "Onest, system-ui, -apple-system, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
-    lineHeight: 1.35
+    lineHeight: 1.3
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "Manrope, system-ui, -apple-system, sans-serif"
-    fontSize: "0.9375rem"
+    fontFamily: "Onest, system-ui, -apple-system, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "0em"
   label:
-    fontFamily: "Manrope, system-ui, -apple-system, sans-serif"
+    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
     fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.2
@@ -134,10 +134,11 @@ A restrained white-and-ink foundation punctuated by BONA crimson and semantic pa
 
 ## Typography
 
-**Display Font:** Manrope (with `system-ui, -apple-system, sans-serif` fallback)
-**Body Font:** Manrope (with `system-ui, -apple-system, sans-serif` fallback)
+**Display Font:** Bricolage Grotesque (with `Onest, system-ui, sans-serif` fallback)
+**Body Font:** Onest (with `system-ui, -apple-system, sans-serif` fallback)
+**Label/Mono Font:** JetBrains Mono (with `ui-monospace, SFMono-Regular, monospace` fallback) — used strictly for robotic arm telemetry, Scene2Model marker IDs, coordinates, and tabular counters.
 
-**Character:** Geometric-humanist sans-serif with heavy 800-weight display headlines, tight negative tracking, and clean Slovak diacritics across all sizes.
+**Character:** Expressive neo-grotesque editorial display in natural sentence case paired with a crisp 16px Slovak body face and monospace laboratory telemetry.
 
 ### Hierarchy
 - **Display** (800, `2.5rem` / `40px`, line-height `1.12`): Page hero titles (`Kto sú mažoretky BONA`, `Zaraď kartičku do kategórie`).

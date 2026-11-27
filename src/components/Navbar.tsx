@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router";
-import { DraggableTabs, DraggableTab } from "./LiquidGlass/DraggableTabs";
+import { LiquidGlassButton } from "./LiquidGlass/Button";
+import { cn } from "../utils/cn";
 
 const NAV_ITEMS = [
   { path: "/", label: "Úvod" },
@@ -17,47 +18,49 @@ export function Navbar() {
     : "/";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[68px] max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-[#E4E2DC] bg-[#FAFAF8]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-[64px] max-w-[1160px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6">
         <Link
           to="/"
-          className="inline-flex shrink-0 items-center gap-2.5 text-[#181A27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0182E] focus-visible:ring-offset-2 rounded-full pr-1"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full pr-1 text-[#11131C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0182E] focus-visible:ring-offset-2"
         >
           <img
             src="/images/pompom-emblem.jpg"
             alt=""
-            className="size-8 rounded-full object-contain"
+            className="size-7 rounded-full border border-[#E4E2DC] bg-white object-contain p-0.5 sm:size-8"
           />
-          <span className="text-lg font-extrabold tracking-tight sm:text-xl">
+          <span className="font-display text-lg font-extrabold tracking-tight sm:text-xl">
             BONA
           </span>
         </Link>
 
-        <nav aria-label="Hlavná navigácia" className="min-w-0">
-          <DraggableTabs
-            layoutId="bona-main-nav"
-            value={currentPath}
-            onChange={(val) => {
-              const target = String(val);
-              if (target !== location.pathname) {
-                navigate(target);
-              }
-            }}
-            variant="capsule"
-            role={null}
-            className="items-center gap-1 sm:gap-1.5"
-          >
-            {NAV_ITEMS.map((item) => (
-              <DraggableTab
+        <nav
+          aria-label="Hlavná navigácia"
+          className="flex items-center gap-1 sm:gap-2"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = currentPath === item.path;
+            return (
+              <LiquidGlassButton
                 key={item.path}
-                value={item.path}
-                className="px-3 py-1.5 text-xs font-semibold text-[#181A27] hover:text-[#C0182E] sm:px-4 sm:py-2 sm:text-sm whitespace-nowrap"
-                activeClassName="text-white hover:text-white"
+                aria-current={isActive ? "page" : undefined}
+                magneticStrength={0.015}
+                onClick={() => {
+                  if (item.path !== location.pathname) {
+                    navigate(item.path);
+                  }
+                }}
+                className={cn(
+                  "px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap transition-colors sm:px-4 sm:py-2 sm:text-sm focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#FAFAF8]",
+                  isActive
+                    ? "!bg-[#C0182E] hover:!bg-[#9E1023] !text-white shadow-[0_2px_10px_rgba(192,24,46,0.28)]"
+                    : "!bg-white/80 hover:!bg-white !text-[#11131C] border border-[#E4E2DC]",
+                )}
               >
                 {item.label}
-              </DraggableTab>
-            ))}
-          </DraggableTabs>
+              </LiquidGlassButton>
+            );
+          })}
         </nav>
       </div>
     </header>

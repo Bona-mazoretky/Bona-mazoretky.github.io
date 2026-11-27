@@ -1,4 +1,5 @@
-import { StaticGlass } from "../components/LiquidGlass/StaticGlass";
+import { useMemo, useState } from "react";
+import { Tabs, Tab } from "../components/LiquidGlass/Tabs";
 import {
   ACHIEVEMENTS_HERO,
   ACHIEVEMENTS_LIST,
@@ -7,81 +8,128 @@ import {
   type PlacementRank,
 } from "../data/achievements";
 
-const PLACEMENT_STYLES: Record<PlacementRank, string> = {
-  1: "bg-[#FEF3C7] text-[#92400E]",
-  2: "bg-[#F1F5F9] text-[#475569]",
-  3: "bg-[#FFEDD5] text-[#9A3412]",
+type FilterValue = "all" | "1" | "2" | "3";
+
+const MEDAL_DOT: Record<PlacementRank, string> = {
+  1: "bg-[#D97706]",
+  2: "bg-[#64748B]",
+  3: "bg-[#C2410C]",
+};
+
+const MEDAL_BADGE: Record<PlacementRank, string> = {
+  1: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
+  2: "bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]",
+  3: "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]",
 };
 
 export function AchievementsPage() {
+  const [filter, setFilter] = useState<FilterValue>("all");
+
+  const filteredAchievements = useMemo(() => {
+    if (filter === "all") return ACHIEVEMENTS_LIST;
+    const rank = Number(filter) as PlacementRank;
+    return ACHIEVEMENTS_LIST.filter((item) => item.place === rank);
+  }, [filter]);
+
   return (
     <div>
-      {/* Blush Hero Band */}
-      <section className="border-b border-[#F5DCE0]/80 bg-[#FDF2F4]">
-        <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[1.05fr_0.95fr]">
+      {/* Championship Header (No placeholder box, real visual proof) */}
+      <section className="border-b border-[#E4E2DC] bg-[#F3F0EA]">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#C0182E]">
-              {ACHIEVEMENTS_HERO.kicker}
-            </p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#181A27] sm:text-[40px] sm:leading-[1.12]">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.03em] text-[#11131C] sm:text-5xl">
               {ACHIEVEMENTS_HERO.title}
             </h1>
-            <p className="mt-4 max-w-[54ch] text-sm leading-relaxed text-[#525866] sm:text-base">
+            <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-[#525866] sm:text-base">
               {ACHIEVEMENTS_HERO.description}
             </p>
           </div>
 
-          <div className="flex min-h-[210px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white p-6 text-center">
-            <p className="text-sm font-bold tracking-wide text-[#525866]">
-              {ACHIEVEMENTS_HERO.photoPlaceholderTitle}
-            </p>
-            <p className="mt-1 text-xs text-[#6B7280]">
-              {ACHIEVEMENTS_HERO.photoPlaceholderSubtitle}
-            </p>
+          <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white p-4 shadow-[0_12px_32px_rgba(17,19,28,0.06)]">
+            <img
+              src="/images/trophy-medal.jpg"
+              alt="Zlatý majstrovský pohár a medaila"
+              className="aspect-[16/9] w-full max-w-[360px] object-contain"
+            />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 sm:py-12">
-        {/* Top 3 Highlight Cards */}
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 sm:py-16">
+        {/* Highlight Strip — Hairline Editorial Columns */}
+        <section className="grid grid-cols-1 divide-y divide-[#E4E2DC] rounded-2xl border border-[#E4E2DC] bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
           {HIGHLIGHT_TITLES.map((item) => (
-            <StaticGlass
-              key={item.id}
-              roundedClass="rounded-2xl"
-              className="w-full justify-start border border-[#FDE68A]/80 !bg-[#FEF3C7] px-6 py-5"
-              innerClassName="flex flex-col items-start text-left"
-            >
-              <h2 className="text-lg font-extrabold text-[#181A27]">
+            <div key={item.id} className="p-6">
+              <h2 className="font-display text-2xl font-extrabold uppercase text-[#11131C]">
                 {item.title}
               </h2>
-              <p className="mt-1 text-xs font-medium text-[#525866] sm:text-sm">
+              <p className="mt-1 text-sm font-medium text-[#525866]">
                 {item.subtitle}
               </p>
-            </StaticGlass>
+            </div>
           ))}
         </section>
 
-        {/* Full List */}
-        <section className="mt-10">
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#181A27]">
-            Zoznam úspechov
-          </h2>
+        {/* Results Ledger with Segmented Filter */}
+        <section className="mt-12">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-[#11131C] sm:text-3xl">
+              Zoznam úspechov
+            </h2>
 
-          <div className="mt-4 space-y-3">
-            {ACHIEVEMENTS_LIST.map((item) => (
-              <StaticGlass
+            <div className="max-w-full overflow-x-auto pb-1 sm:pb-0">
+              <Tabs
+                layoutId="achievements-filter"
+                value={filter}
+                onChange={(val) => setFilter(String(val) as FilterValue)}
+                variant="segmented"
+                highlightClassName="segmented-highlight-flat"
+                className="w-fit rounded-xl border border-[#E4E2DC] bg-[#F3F0EA] p-1"
+              >
+                <Tab
+                  value="all"
+                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  activeClassName="text-white"
+                >
+                  Všetky ({ACHIEVEMENTS_LIST.length})
+                </Tab>
+                <Tab
+                  value="1"
+                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  activeClassName="text-white"
+                >
+                  1. miesto
+                </Tab>
+                <Tab
+                  value="2"
+                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  activeClassName="text-white"
+                >
+                  2. miesto
+                </Tab>
+                <Tab
+                  value="3"
+                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  activeClassName="text-white"
+                >
+                  3. miesto
+                </Tab>
+              </Tabs>
+            </div>
+          </div>
+
+          <div className="mt-5 divide-y divide-[#E4E2DC] border-y border-[#11131C]/15 bg-white">
+            {filteredAchievements.map((item) => (
+              <div
                 key={item.id}
-                roundedClass="rounded-xl"
-                className="w-full justify-start border border-[#E5E7EB] !bg-white px-4 py-4 sm:px-5"
-                innerClassName="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2.5 px-4 py-4 transition-colors hover:bg-[#FAFAF8] sm:flex-row sm:items-center sm:justify-between sm:px-5"
               >
                 <div className="flex items-start gap-4 sm:items-center sm:gap-6">
-                  <span className="w-16 shrink-0 text-sm font-extrabold text-[#C0182E] tabular-nums sm:w-20 sm:text-base">
+                  <span className="font-mono-tech w-16 shrink-0 text-sm font-bold text-[#C0182E] sm:w-20 sm:text-base">
                     {item.year}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-extrabold text-[#181A27] sm:text-[15px]">
+                    <p className="text-sm font-extrabold text-[#11131C] sm:text-[15px]">
                       {item.event}
                     </p>
                     <p className="mt-0.5 text-xs text-[#525866] sm:text-sm">
@@ -91,16 +139,20 @@ export function AchievementsPage() {
                 </div>
 
                 <span
-                  className={`inline-flex w-fit shrink-0 items-center rounded-full px-3.5 py-1 text-xs font-bold tabular-nums ${PLACEMENT_STYLES[item.place]}`}
+                  className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${MEDAL_BADGE[item.place]}`}
                 >
+                  <span
+                    className={`size-2 rounded-full ${MEDAL_DOT[item.place]}`}
+                    aria-hidden="true"
+                  />
                   {item.placeLabel}
                 </span>
-              </StaticGlass>
+              </div>
             ))}
           </div>
         </section>
 
-        <p className="mt-8 pb-2 text-xs leading-relaxed text-[#6B7280]">
+        <p className="mt-8 text-xs leading-relaxed text-[#6B7280]">
           {ACHIEVEMENTS_SOURCES}
         </p>
       </div>

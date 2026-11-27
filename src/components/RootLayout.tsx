@@ -11,7 +11,7 @@ export function RootLayout() {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#181A27]">
+    <div className="flex min-h-screen flex-col bg-[#FAFAF8] text-[#11131C]">
       <Navbar />
       <main className="flex-1">
         <Outlet />
