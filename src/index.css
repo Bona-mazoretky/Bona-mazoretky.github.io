@@ -25,6 +25,104 @@
   background-color: var(--color-paper);
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Base UI mobile navigation drawer */
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(17, 19, 28, 0.36);
+  backdrop-filter: blur(4px);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.mobile-nav-backdrop[data-starting-style],
+.mobile-nav-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.mobile-nav-backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+
+.mobile-nav-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mobile-nav-popup {
+  display: flex;
+  flex-direction: column;
+  width: min(84vw, 320px);
+  height: 100dvh;
+  background-color: rgba(250, 250, 248, 0.96);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.7),
+    -12px 0 36px rgba(17, 19, 28, 0.14);
+  border-left: 1px solid var(--color-rule);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition: transform calc(360ms * var(--drawer-swipe-strength, 1))
+    cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+  outline: none;
+}
+
+.mobile-nav-popup[data-starting-style],
+.mobile-nav-popup[data-ending-style] {
+  transform: translateX(100%);
+}
+
+.mobile-nav-popup[data-swiping] {
+  transition: none;
+  user-select: none;
+}
+
+.mobile-nav-drawer-content {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-backdrop,
+  .mobile-nav-popup {
+    transition-duration: 0.01ms;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);

@@ -1,3 +1,4 @@
+import { type MouseEvent } from "react";
 import { ArrowRight, Bot, Trophy, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { InteractiveGlass } from "../components/LiquidGlass/Glass";
@@ -6,15 +7,23 @@ import { LiquidGlassButton } from "../components/LiquidGlass/Button";
 export function HomePage() {
   const navigate = useNavigate();
 
+  function handleSpaNav(e: MouseEvent<HTMLElement>, path: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    navigate(path);
+  }
+
   return (
     <div>
       {/* Editorial Asymmetric Hero */}
       <section className="border-b border-[#E4E2DC] bg-[#FAFAF8]">
         <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_1.15fr] lg:gap-12">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-[#11131C] sm:text-5xl lg:text-[60px]">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-[#11131C] sm:text-5xl lg:text-6xl">
               Mažoretky <span className="text-[#C0182E]">BONA</span>
-              <span className="mt-1 block text-2xl font-bold text-[#11131C]/80 sm:text-3xl lg:text-[34px]">
+              <span className="mt-1 block text-2xl font-bold text-[#11131C]/80 sm:text-3xl lg:text-3xl">
                 Považská Bystrica
               </span>
             </h1>
@@ -27,8 +36,9 @@ export function HomePage() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <LiquidGlassButton
-                onClick={() => navigate("/hra")}
-                className="!bg-[#C0182E] hover:!bg-[#9E1023] !text-white px-6 py-3 text-sm font-bold shadow-[0_6px_20px_rgba(192,24,46,0.28)] focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#FAFAF8]"
+                href="/hra"
+                onClick={(e) => handleSpaNav(e, "/hra")}
+                className="inline-flex min-h-[44px] items-center justify-center !bg-[#C0182E] hover:!bg-[#9E1023] !text-white px-6 py-3 text-sm font-bold shadow-[0_6px_20px_rgba(192,24,46,0.28)] focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#FAFAF8]"
               >
                 <span className="inline-flex items-center gap-2">
                   Spustiť hru
@@ -37,8 +47,9 @@ export function HomePage() {
               </LiquidGlassButton>
 
               <LiquidGlassButton
-                onClick={() => navigate("/o-klube")}
-                className="!bg-white hover:!bg-[#F3F0EA] !text-[#11131C] border border-[#11131C] px-6 py-3 text-sm font-bold focus-visible:ring-[#11131C] focus-visible:ring-offset-[#FAFAF8]"
+                href="/o-klube"
+                onClick={(e) => handleSpaNav(e, "/o-klube")}
+                className="inline-flex min-h-[44px] items-center justify-center !bg-white hover:!bg-[#F3F0EA] !text-[#11131C] border border-[#11131C] px-6 py-3 text-sm font-bold focus-visible:ring-[#11131C] focus-visible:ring-offset-[#FAFAF8]"
               >
                 O klube
               </LiquidGlassButton>
@@ -86,12 +97,11 @@ export function HomePage() {
             springScale
             magnetic
             magneticStrength={0.012}
-            onClick={() => navigate("/hra")}
-            className="w-full cursor-pointer border border-[#232738] !bg-[#11131C] p-6 !text-white shadow-[0_18px_48px_rgba(17,19,28,0.14)] sm:p-8 lg:col-span-7"
+            className="relative w-full border border-[#232738] !bg-[#11131C] p-6 !text-white shadow-[0_18px_48px_rgba(17,19,28,0.14)] sm:p-8 lg:col-span-6"
             innerClassName="flex h-full flex-col justify-between gap-6"
           >
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono-tech text-[11px] font-bold tracking-wider text-white/85 uppercase">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono-tech text-xs font-bold tracking-wider text-white/85 uppercase">
                 <Bot className="size-3.5 text-[#FDE047]" aria-hidden="true" />
                 Dobot Magician · Simulácia
               </div>
@@ -121,8 +131,7 @@ export function HomePage() {
 
               <Link
                 to="/hra"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#C0182E] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#9E1023]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#C0182E] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#9E1023] after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] focus-visible:ring-offset-2 focus-visible:ring-offset-[#11131C]"
               >
                 <span>Hrať simuláciu</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -131,16 +140,15 @@ export function HomePage() {
           </InteractiveGlass>
 
           {/* Right Editorial Column: Achievements + Club */}
-          <div className="flex flex-col gap-6 lg:col-span-5">
+          <div className="flex flex-col gap-6 lg:col-span-6">
             <InteractiveGlass
               as="article"
               roundedClass="rounded-2xl"
               springScale
               magnetic
               magneticStrength={0.012}
-              onClick={() => navigate("/uspechy")}
-              className="w-full flex-1 cursor-pointer border border-[#E4E2DC] !bg-white p-6 transition-colors hover:border-[#11131C]/30"
-              innerClassName="flex items-center justify-between gap-5"
+              className="relative w-full flex-1 border border-[#E4E2DC] !bg-white p-5 transition-colors hover:border-[#11131C]/30 sm:p-6"
+              innerClassName="flex items-center justify-between gap-4 sm:gap-5"
             >
               <div className="min-w-0">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B45309]">
@@ -156,8 +164,7 @@ export function HomePage() {
                 </p>
                 <Link
                   to="/uspechy"
-                  onClick={(e) => e.stopPropagation()}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#C0182E] hover:text-[#9E1023]"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-[#C0182E] hover:text-[#9E1023] after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0182E] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                 >
                   <span>Zobraziť výsledky</span>
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -167,7 +174,7 @@ export function HomePage() {
               <img
                 src="/images/trophy-medal.jpg"
                 alt="Majstrovský pohár a medaila"
-                className="hidden size-24 shrink-0 rounded-xl border border-[#E4E2DC] bg-white object-contain p-1 sm:block"
+                className="size-20 shrink-0 rounded-xl border border-[#E4E2DC] bg-white object-contain p-1 sm:size-28"
               />
             </InteractiveGlass>
 
@@ -177,9 +184,8 @@ export function HomePage() {
               springScale
               magnetic
               magneticStrength={0.012}
-              onClick={() => navigate("/o-klube")}
-              className="w-full flex-1 cursor-pointer border border-[#E4E2DC] !bg-[#F3F0EA] p-6 transition-colors hover:border-[#11131C]/30"
-              innerClassName="flex items-center justify-between gap-5"
+              className="relative w-full flex-1 border border-[#E4E2DC] !bg-[#F3F0EA] p-5 transition-colors hover:border-[#11131C]/30 sm:p-6"
+              innerClassName="flex items-center justify-between gap-4 sm:gap-5"
             >
               <div className="min-w-0">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525866]">
@@ -195,8 +201,7 @@ export function HomePage() {
                 </p>
                 <Link
                   to="/o-klube"
-                  onClick={(e) => e.stopPropagation()}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#C0182E] hover:text-[#9E1023]"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-[#C0182E] hover:text-[#9E1023] after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0182E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F0EA]"
                 >
                   <span>Spoznajte súbor</span>
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -206,7 +211,7 @@ export function HomePage() {
               <img
                 src="/images/club-parade.jpg"
                 alt="Mažoretky BONA v sprievode"
-                className="hidden size-24 shrink-0 rounded-xl object-cover sm:block"
+                className="size-20 shrink-0 rounded-xl object-cover sm:size-28"
               />
             </InteractiveGlass>
           </div>

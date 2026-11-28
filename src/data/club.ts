@@ -56,7 +56,33 @@ export const CLUB_CONTACT = {
   webLabel: "www.cvcpb.sk",
   webUrl: "https://www.cvcpb.sk",
   schedule: "Tréningy: podľa kategórie",
+  enrollmentGuidance:
+    "Záujemcovia o zápis alebo skúšobný tréning môžu napísať na elllapb@gmail.com a uviesť vek alebo ročník narodenia dieťaťa – radi vám pošleme aktuálne časy tréningov pre príslušnú vekovú kategóriu.",
 } as const;
+
+export interface ClubSourceLink {
+  label: string;
+  href?: string;
+}
+
+export const CLUB_SOURCE_ITEMS: readonly ClubSourceLink[] = [
+  {
+    label: "mazoretkybona.webnode.sk",
+    href: "https://mazoretkybona.webnode.sk",
+  },
+  {
+    label: "amas.sk",
+    href: "https://www.amas.sk",
+  },
+  {
+    label:
+      "Správa mesta Považská Bystrica o výchovno-vzdelávacej činnosti za šk. rok 2023/2024",
+  },
+  {
+    label: "Instagram @bona_majorettes",
+    href: "https://www.instagram.com/bona_majorettes/",
+  },
+] as const;
 
 export const CLUB_SOURCES =
   "Zdroje: mazoretkybona.webnode.sk · amas.sk · Správa mesta Považská Bystrica o výchovno-vzdelávacej činnosti za šk. rok 2023/2024 · Instagram @bona_majorettes";

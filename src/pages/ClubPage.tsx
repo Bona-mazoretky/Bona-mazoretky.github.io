@@ -1,10 +1,11 @@
+import { Fragment } from "react";
 import {
   AGE_CATEGORIES,
   CLUB_COACHES,
   CLUB_CONTACT,
   CLUB_HERO,
   CLUB_LEADER,
-  CLUB_SOURCES,
+  CLUB_SOURCE_ITEMS,
 } from "../data/club";
 
 export function ClubPage() {
@@ -102,7 +103,7 @@ export function ClubPage() {
             <h2 className="font-display text-2xl font-extrabold uppercase text-white">
               {CLUB_CONTACT.title}
             </h2>
-            <div className="mt-5 space-y-2.5 text-sm text-white/80 sm:text-[15px]">
+            <div className="mt-5 space-y-2.5 text-sm text-white/80 sm:text-base">
               <p className="font-semibold text-white">
                 {CLUB_CONTACT.organization}
               </p>
@@ -141,11 +142,33 @@ export function ClubPage() {
               <p className="pt-2 text-xs text-white/60">
                 {CLUB_CONTACT.schedule}
               </p>
+              <p className="mt-3 border-t border-white/15 pt-3 text-sm leading-relaxed text-white/85">
+                {CLUB_CONTACT.enrollmentGuidance}
+              </p>
             </div>
           </div>
         </section>
 
-        <p className="text-xs leading-relaxed text-[#6B7280]">{CLUB_SOURCES}</p>
+        <p className="text-xs leading-relaxed text-[#4B5563]">
+          <span>Zdroje: </span>
+          {CLUB_SOURCE_ITEMS.map((source, index) => (
+            <Fragment key={source.label}>
+              {index > 0 ? <span aria-hidden="true"> · </span> : null}
+              {source.href ? (
+                <a
+                  href={source.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline"
+                >
+                  {source.label}
+                </a>
+              ) : (
+                <span>{source.label}</span>
+              )}
+            </Fragment>
+          ))}
+        </p>
       </div>
     </div>
   );

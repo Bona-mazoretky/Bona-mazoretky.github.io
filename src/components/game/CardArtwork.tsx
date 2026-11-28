@@ -10,12 +10,12 @@ function CostumeSvg({
   accent,
   trim,
   withLabel,
-}: {
+}: Readonly<{
   primary: string;
   accent: string;
   trim: string;
   withLabel?: boolean;
-}) {
+}>) {
   return (
     <svg viewBox="0 0 100 100" className="size-full" aria-hidden="true">
       {/* Shoulders & bodice */}
@@ -94,14 +94,15 @@ function PomPomSvg({
   colorA,
   colorB,
   colorC,
-}: {
+}: Readonly<{
   colorA: string;
   colorB: string;
   colorC: string;
-}) {
+}>) {
+  const palette = [colorA, colorB, colorC] as const;
   const petals = Array.from({ length: 16 }, (_, idx) => {
     const angle = idx * 22.5;
-    const fill = idx % 3 === 0 ? colorA : idx % 3 === 1 ? colorB : colorC;
+    const fill = palette[idx % 3];
     return (
       <path
         key={idx}

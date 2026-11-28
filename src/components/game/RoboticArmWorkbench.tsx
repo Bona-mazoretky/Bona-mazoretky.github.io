@@ -1,5 +1,11 @@
 import { useEffect, useMemo } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { solveTwoBoneIK, type Point2D } from "../../utils/robotKinematics";
 import { GAME_CATEGORIES, type CategoryId } from "../../data/gameCards";
 import { CardArtwork } from "./CardArtwork";
@@ -40,11 +46,11 @@ const TRAY_ACCENT: Record<CategoryId, string> = {
 };
 
 const PHASE_LABEL: Record<RobotPhase, string> = {
-  idle: "READY",
-  scanning: "SCAN · QR",
-  carrying: "GRIP · HOLD",
-  placing: "DROP · BAY",
-  error: "MISMATCH",
+  idle: "PRIPRAVENÉ",
+  scanning: "SKEN · S2M",
+  carrying: "ÚCHOP",
+  placing: "UKLADANIE",
+  error: "CHYBA",
 };
 
 const ARM_SPRING = {
@@ -52,6 +58,97 @@ const ARM_SPRING = {
   damping: 22,
   mass: 0.9,
 };
+
+function getStatusDotColor(phase: RobotPhase): string {
+  if (phase === "error") return "#DC2626";
+  if (phase === "placing") return "#16A34A";
+  if (phase === "scanning" || phase === "carrying") return "#C0182E";
+  return "#64748B";
+}
+
+function getWristLedColor(phase: RobotPhase, isHoldingCard: boolean): string {
+  if (phase === "error") return "#DC2626";
+  if (isHoldingCard) return "#16A34A";
+  if (phase === "scanning") return "#C0182E";
+  return "#94A3B8";
+}
+
+/**
+ * Generates a smooth tapered capsule SVG path in world coordinates from (x1, y1)
+ * to (x2, y2), with semicircular endcaps of radius r1 and r2.
+ * Animating `d` directly avoids SVG CSS transform-origin / fill-box bugs.
+ */
+function createTaperedSegmentPath(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  r1: number,
+  r2: number,
+): string {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = dy / len;
+  const ny = -dx / len;
+
+  const p1x = x1 + nx * r1;
+  const p1y = y1 + ny * r1;
+  const p2x = x2 + nx * r2;
+  const p2y = y2 + ny * r2;
+  const p3x = x2 - nx * r2;
+  const p3y = y2 - ny * r2;
+  const p4x = x1 - nx * r1;
+  const p4y = y1 - ny * r1;
+
+  return [
+    `M ${p1x.toFixed(2)} ${p1y.toFixed(2)}`,
+    `L ${p2x.toFixed(2)} ${p2y.toFixed(2)}`,
+    `A ${r2} ${r2} 0 0 1 ${p3x.toFixed(2)} ${p3y.toFixed(2)}`,
+    `L ${p4x.toFixed(2)} ${p4y.toFixed(2)}`,
+    `A ${r1} ${r1} 0 0 1 ${p1x.toFixed(2)} ${p1y.toFixed(2)}`,
+    "Z",
+  ].join(" ");
+}
+
+function getDropChuteColors(
+  isTargeted: boolean,
+  phase: RobotPhase,
+  count: number,
+  accent: string,
+): { stroke: string; fill: string } {
+  if (isTargeted) {
+    const color = phase === "error" ? "#DC2626" : "#16A34A";
+    return { stroke: color, fill: color };
+  }
+  return {
+    stroke: accent,
+    fill: count === 4 ? "#16A34A" : accent,
+  };
+}
+
+function ScanBeam({
+  shouldReduceMotion,
+}: Readonly<{ shouldReduceMotion: boolean | null }>) {
+  if (shouldReduceMotion) {
+    return (
+      <polygon
+        points="102,24 62,140 142,140"
+        fill="url(#scan-beam-light)"
+        opacity={0.55}
+      />
+    );
+  }
+  return (
+    <motion.polygon
+      points="102,24 62,140 142,140"
+      fill="url(#scan-beam-light)"
+      initial={{ opacity: 0.25 }}
+      animate={{ opacity: [0.3, 0.85, 0.3] }}
+      transition={{ duration: 0.9, repeat: Infinity }}
+    />
+  );
+}
 
 export function RoboticArmWorkbench({
   phase,
@@ -88,6 +185,8 @@ export function RoboticArmWorkbench({
     return 280;
   }, [activeCardId, phase, targetCategory]);
 
+  const shouldReduceMotion = useReducedMotion();
+
   const rawBaseX = useMotionValue(railBaseXTarget);
   const rawTargetX = useMotionValue(targetPoint.x);
   const rawTargetY = useMotionValue(targetPoint.y);
@@ -97,10 +196,30 @@ export function RoboticArmWorkbench({
   const smoothTargetY = useSpring(rawTargetY, ARM_SPRING);
 
   useEffect(() => {
+    if (shouldReduceMotion) {
+      rawBaseX.jump(railBaseXTarget);
+      rawTargetX.jump(targetPoint.x);
+      rawTargetY.jump(targetPoint.y);
+      smoothBaseX.jump(railBaseXTarget);
+      smoothTargetX.jump(targetPoint.x);
+      smoothTargetY.jump(targetPoint.y);
+      return;
+    }
     rawBaseX.set(railBaseXTarget);
     rawTargetX.set(targetPoint.x);
     rawTargetY.set(targetPoint.y);
-  }, [railBaseXTarget, rawBaseX, rawTargetX, rawTargetY, targetPoint.x, targetPoint.y]);
+  }, [
+    railBaseXTarget,
+    rawBaseX,
+    rawTargetX,
+    rawTargetY,
+    shouldReduceMotion,
+    smoothBaseX,
+    smoothTargetX,
+    smoothTargetY,
+    targetPoint.x,
+    targetPoint.y,
+  ]);
 
   const ikFrame = useTransform(
     [smoothBaseX, smoothTargetX, smoothTargetY],
@@ -113,23 +232,32 @@ export function RoboticArmWorkbench({
   const effX = useTransform(ikFrame, (r) => r.effector.x);
   const effY = useTransform(ikFrame, (r) => r.effector.y);
 
+  const upperArmPath = useTransform(
+    [smoothBaseX, elbowX, elbowY],
+    ([bx, ex, ey]: number[]) =>
+      createTaperedSegmentPath(bx, BASE_Y, ex, ey, 14, 11.5),
+  );
+  const forearmPath = useTransform(
+    [elbowX, elbowY, effX, effY],
+    ([ex, ey, fx, fy]: number[]) =>
+      createTaperedSegmentPath(ex, ey, fx, fy, 11.5, 9.5),
+  );
+
   const markerCode =
     activeCardId !== null
       ? `S2M-${String(activeCardId).padStart(2, "0")}`
       : "S2M---";
 
-  const isHoldingCard =
+  const heldCardId =
     activeCardId !== null &&
-    (phase === "carrying" || phase === "placing" || phase === "error");
+    (phase === "carrying" || phase === "placing" || phase === "error")
+      ? activeCardId
+      : null;
 
-  const statusDotColor =
-    phase === "error"
-      ? "#DC2626"
-      : phase === "placing"
-        ? "#16A34A"
-        : phase === "scanning" || phase === "carrying"
-          ? "#C0182E"
-          : "#64748B";
+  const isHoldingCard = heldCardId !== null;
+  const suctionShiftY = isHoldingCard ? -1.5 : 0;
+  const suctionTransition = { duration: shouldReduceMotion ? 0 : 0.18 };
+  const statusDotColor = getStatusDotColor(phase);
 
   return (
     <div className="bg-white text-[#11131C]">
@@ -140,17 +268,17 @@ export function RoboticArmWorkbench({
             className="inline-block size-2 rounded-full"
             style={{ backgroundColor: statusDotColor }}
           />
-          <span className="font-mono-tech text-[11px] font-bold tracking-wider text-[#11131C] uppercase">
+          <span className="font-mono-tech text-xs font-bold tracking-wider text-[#11131C] uppercase">
             Dobot Magician
           </span>
           {isAutoRunning ? (
-            <span className="rounded-full bg-[#C0182E] px-2 py-0.5 font-mono-tech text-[10px] font-bold tracking-wider text-white uppercase">
+            <span className="rounded-full bg-[#C0182E] px-2 py-0.5 font-mono-tech text-[11px] font-bold tracking-wider text-white uppercase">
               AUTO
             </span>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 font-mono-tech text-[11px] text-[#525866]">
+        <div className="flex flex-wrap items-center gap-2.5 font-mono-tech text-xs text-[#525866] sm:gap-3">
           <span>
             <strong className="text-[#11131C]">{PHASE_LABEL[phase]}</strong>
           </span>
@@ -158,7 +286,7 @@ export function RoboticArmWorkbench({
             {markerCode}
           </span>
           {activeCardLabel ? (
-            <span className="hidden font-sans font-bold text-[#11131C] sm:inline">
+            <span className="font-sans text-xs font-bold text-[#11131C]">
               {activeCardLabel}
             </span>
           ) : null}
@@ -187,14 +315,29 @@ export function RoboticArmWorkbench({
                 strokeWidth="0.9"
               />
             </pattern>
-            <linearGradient id="dobot-arm-body" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#262A3B" />
-              <stop offset="100%" stopColor="#11131C" />
+            <linearGradient id="glass-base-dome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3B404C" />
+              <stop offset="55%" stopColor="#1E222B" />
+              <stop offset="100%" stopColor="#11131A" />
             </linearGradient>
-            <linearGradient id="dobot-forearm" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="glass-limb-shell" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#E2E8F0" />
+              <stop offset="45%" stopColor="#F1F5F9" />
+              <stop offset="100%" stopColor="#CBD5E1" />
             </linearGradient>
+            <linearGradient id="glass-joint-collar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#E2E8F0" />
+              <stop offset="100%" stopColor="#94A3B8" />
+            </linearGradient>
+            <filter id="glass-arm-shadow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow
+                dx="0"
+                dy="3"
+                stdDeviation="3"
+                floodColor="#0F172A"
+                floodOpacity="0.14"
+              />
+            </filter>
             <linearGradient id="scan-beam-light" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="rgba(192,24,46,0.22)" />
               <stop offset="100%" stopColor="rgba(192,24,46,0.0)" />
@@ -223,25 +366,19 @@ export function RoboticArmWorkbench({
             />
             <text
               x="56"
-              y="11"
-              fill="#64748B"
-              fontSize="9"
+              y="13"
+              fill="#475569"
+              fontSize="13"
               fontWeight="700"
               fontFamily="JetBrains Mono, monospace"
             >
-              CAMERA · SCENE2MODEL
+              KAMERA · SCENE2MODEL
             </text>
           </g>
 
           {/* Subtle Crimson Camera Scan Beam */}
           {phase === "scanning" ? (
-            <motion.polygon
-              points="102,24 62,140 142,140"
-              fill="url(#scan-beam-light)"
-              initial={{ opacity: 0.25 }}
-              animate={{ opacity: [0.3, 0.85, 0.3] }}
-              transition={{ duration: 0.9, repeat: Infinity }}
-            />
+            <ScanBeam shouldReduceMotion={shouldReduceMotion} />
           ) : null}
 
           {/* Scanning Pad */}
@@ -259,10 +396,10 @@ export function RoboticArmWorkbench({
             />
             <text
               x="102"
-              y="192"
+              y="196"
               textAnchor="middle"
-              fill="#64748B"
-              fontSize="8.5"
+              fill="#475569"
+              fontSize="13"
               fontWeight="700"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -288,50 +425,44 @@ export function RoboticArmWorkbench({
             ) : null}
           </g>
 
-          {/* 4 Drop Chute Alignment Guides along bottom edge */}
-          {GAME_CATEGORIES.map((cat) => {
-            const x = TRAY_DROP_X[cat.id];
-            const accent = TRAY_ACCENT[cat.id];
-            const count = assignedByCategory[cat.id].length;
-            const isTargeted =
-              targetCategory === cat.id &&
-              (phase === "placing" || phase === "error");
+          {/* 4 Drop Chute Alignment Guides along bottom edge (desktop/sm+ 4-column bay match) */}
+          <g className="hidden sm:block">
+            {GAME_CATEGORIES.map((cat) => {
+              const x = TRAY_DROP_X[cat.id];
+              const accent = TRAY_ACCENT[cat.id];
+              const count = assignedByCategory[cat.id].length;
+              const isTargeted =
+                targetCategory === cat.id &&
+                (phase === "placing" || phase === "error");
+              const chuteColors = getDropChuteColors(
+                isTargeted,
+                phase,
+                count,
+                accent,
+              );
 
-            return (
-              <g key={cat.id}>
-                <line
-                  x1={x}
-                  y1="202"
-                  x2={x}
-                  y2="246"
-                  stroke={
-                    isTargeted
-                      ? phase === "error"
-                        ? "#DC2626"
-                        : "#16A34A"
-                      : accent
-                  }
-                  strokeWidth={isTargeted ? 2.5 : 1.2}
-                  strokeDasharray="3 3"
-                  opacity={isTargeted ? 1 : 0.45}
-                />
-                <circle
-                  cx={x}
-                  cy="244"
-                  r={isTargeted ? 5 : 3.5}
-                  fill={
-                    isTargeted
-                      ? phase === "error"
-                        ? "#DC2626"
-                        : "#16A34A"
-                      : count === 4
-                        ? "#16A34A"
-                        : accent
-                  }
-                />
-              </g>
-            );
-          })}
+              return (
+                <g key={cat.id}>
+                  <line
+                    x1={x}
+                    y1="202"
+                    x2={x}
+                    y2="246"
+                    stroke={chuteColors.stroke}
+                    strokeWidth={isTargeted ? 2.5 : 1.2}
+                    strokeDasharray="3 3"
+                    opacity={isTargeted ? 1 : 0.45}
+                  />
+                  <circle
+                    cx={x}
+                    cy="244"
+                    r={isTargeted ? 5 : 3.5}
+                    fill={chuteColors.fill}
+                  />
+                </g>
+              );
+            })}
+          </g>
 
           {/* Anodized Aluminum Linear Rail Track */}
           <rect
@@ -345,112 +476,56 @@ export function RoboticArmWorkbench({
             strokeWidth="1"
           />
 
-          {/* Rigid Articulated Dobot Magician Arm */}
-          {/* Upper Link: Deep ink structural arm with crimson racing stripe */}
-          <motion.line
-            x1={smoothBaseX}
-            y1={BASE_Y}
-            x2={elbowX}
-            y2={elbowY}
-            stroke="url(#dobot-arm-body)"
-            strokeWidth="13"
-            strokeLinecap="round"
-          />
-          <motion.line
-            x1={smoothBaseX}
-            y1={BASE_Y}
-            x2={elbowX}
-            y2={elbowY}
-            stroke="#C0182E"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-
-          {/* Forearm Link: Crisp white Dobot shell with dark outline */}
-          <motion.line
-            x1={elbowX}
-            y1={elbowY}
-            x2={effX}
-            y2={effY}
-            stroke="#11131C"
-            strokeWidth="11.5"
-            strokeLinecap="round"
-          />
-          <motion.line
-            x1={elbowX}
-            y1={elbowY}
-            x2={effX}
-            y2={effY}
-            stroke="url(#dobot-forearm)"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
-
-          {/* Motorized Base Carriage */}
-          <motion.g style={{ x: smoothBaseX, y: BASE_Y }}>
-            <rect
-              x="-24"
-              y="-11"
-              width="48"
-              height="22"
-              rx="6"
-              fill="#11131C"
+          {/* Glass-Style Soft-3D Articulated Robotic Arm */}
+          {/* 1. Dome Base Carriage (back layer on linear rail) */}
+          <motion.g
+            style={{ x: smoothBaseX, y: BASE_Y }}
+            filter="url(#glass-arm-shadow)"
+          >
+            <path
+              d="M -29 10 L -29 7 C -29 -13 -16 -24 0 -24 C 16 -24 29 -13 29 7 L 29 10 C 29 13 26 15 22 15 L -22 15 C -26 15 -29 13 -29 10 Z"
+              fill="url(#glass-base-dome)"
             />
-            <circle
-              cx="0"
-              cy="0"
-              r="7"
-              fill="#C0182E"
-              stroke="#FFFFFF"
-              strokeWidth="2"
-            />
-          </motion.g>
-
-          {/* Elbow Joint */}
-          <motion.g style={{ x: elbowX, y: elbowY }}>
-            <circle
-              cx="0"
-              cy="0"
-              r="9"
-              fill="#FFFFFF"
-              stroke="#11131C"
-              strokeWidth="2.5"
-            />
-            <circle cx="0" cy="0" r="3.5" fill="#C0182E" />
-          </motion.g>
-
-          {/* Suction Cup End-Effector + Held Card */}
-          <motion.g style={{ x: effX, y: effY }}>
-            <line
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="13"
-              stroke="#11131C"
-              strokeWidth="3.5"
+            {/* Subtle top glass rim */}
+            <path
+              d="M -22 -3 C -19 -15 -10 -21 0 -21 C 10 -21 19 -15 22 -3"
+              fill="none"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="1.2"
               strokeLinecap="round"
             />
-            <path
-              d="M-7.5 13 H7.5 L9.5 18 H-9.5 Z"
-              fill={
-                phase === "error"
-                  ? "#DC2626"
-                  : isHoldingCard
-                    ? "#16A34A"
-                    : "#475569"
-              }
+          </motion.g>
+
+          {/* 2. Upper Link: Tapered white/silver glass capsule */}
+          <g filter="url(#glass-arm-shadow)">
+            <motion.path
+              d={upperArmPath}
+              fill="url(#glass-limb-shell)"
+              stroke="#CBD5E1"
+              strokeWidth="1"
             />
+          </g>
+
+          {/* Shoulder collar & dark pivot pin */}
+          <motion.g style={{ x: smoothBaseX, y: BASE_Y }}>
             <circle
               cx="0"
               cy="0"
-              r="5.5"
-              fill="#FFFFFF"
-              stroke="#11131C"
-              strokeWidth="2.2"
+              r="10.5"
+              fill="url(#glass-joint-collar)"
+              opacity="0.55"
             />
+            <circle cx="0" cy="0" r="5" fill="#181B24" />
+          </motion.g>
 
-            {isHoldingCard && activeCardId !== null ? (
-              <g transform="translate(-19, 19)">
+          {/* 3. Glass-Style Dobot Suction Cup + Held Card (emerges behind forearm tip) */}
+          <motion.g
+            style={{ x: effX, y: effY }}
+            filter="url(#glass-arm-shadow)"
+          >
+            {/* Held card sits flush against the suction cup lip */}
+            {heldCardId !== null ? (
+              <g transform="translate(-19, 27)">
                 <rect
                   x="0"
                   y="0"
@@ -462,10 +537,75 @@ export function RoboticArmWorkbench({
                   strokeWidth="2"
                 />
                 <foreignObject x="4" y="5" width="30" height="30">
-                  <CardArtwork cardId={activeCardId} />
+                  <CardArtwork cardId={heldCardId} />
                 </foreignObject>
               </g>
             ) : null}
+
+            {/* Wrist neck (matches dark dome & pivot material) */}
+            <rect
+              x="-5.5"
+              y="0"
+              width="11"
+              height="10"
+              rx="3"
+              fill="url(#glass-base-dome)"
+            />
+
+            {/* Silver glass collar ring (matches shoulder hub) */}
+            <rect
+              x="-8"
+              y="9"
+              width="16"
+              height="5.5"
+              rx="2.75"
+              fill="url(#glass-joint-collar)"
+              stroke="#CBD5E1"
+              strokeWidth="0.7"
+            />
+            {/* Subtle phase status LED */}
+            <circle
+              cx="0"
+              cy="11.75"
+              r="1.7"
+              fill={getWristLedColor(phase, isHoldingCard)}
+            />
+
+            {/* Soft-3D Flared Suction Bell (compresses slightly when holding) */}
+            <motion.g
+              animate={{ y: suctionShiftY }}
+              transition={suctionTransition}
+            >
+              <path
+                d="M -5 14.5 L 5 14.5 C 5.5 18.5 10.5 21 12 25.5 C 12.6 27.2 11.2 28.5 9.2 28.5 L -9.2 28.5 C -11.2 28.5 -12.6 27.2 -12 25.5 C -10.5 21 -5.5 18.5 -5 14.5 Z"
+                fill="url(#glass-base-dome)"
+                stroke="rgba(255,255,255,0.18)"
+                strokeWidth={0.9}
+              />
+              {/* Soft glass rim highlight matching the dome base */}
+              <path
+                d="M -7.5 24.5 C -5 21.8 5 21.8 7.5 24.5"
+                fill="none"
+                stroke="rgba(255,255,255,0.24)"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </motion.g>
+          </motion.g>
+
+          {/* 4. Forearm Link: Tapered white/silver glass capsule (front layer) */}
+          <g filter="url(#glass-arm-shadow)">
+            <motion.path
+              d={forearmPath}
+              fill="url(#glass-limb-shell)"
+              stroke="#CBD5E1"
+              strokeWidth="1"
+            />
+          </g>
+
+          {/* Elbow dark pivot pin */}
+          <motion.g style={{ x: elbowX, y: elbowY }}>
+            <circle cx="0" cy="0" r="5.5" fill="#181B24" />
           </motion.g>
         </svg>
       </div>

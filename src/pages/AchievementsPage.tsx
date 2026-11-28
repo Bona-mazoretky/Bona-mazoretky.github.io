@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Tabs, Tab } from "../components/LiquidGlass/Tabs";
 import {
   ACHIEVEMENTS_HERO,
   ACHIEVEMENTS_LIST,
-  ACHIEVEMENTS_SOURCES,
+  ACHIEVEMENTS_SOURCE_ITEMS,
   HIGHLIGHT_TITLES,
+  type AchievementItem,
   type PlacementRank,
 } from "../data/achievements";
 
@@ -22,6 +23,19 @@ const MEDAL_BADGE: Record<PlacementRank, string> = {
   3: "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]",
 };
 
+const MEDAL_COUNTS: Record<PlacementRank, number> = {
+  1: ACHIEVEMENTS_LIST.filter((item) => item.place === 1).length,
+  2: ACHIEVEMENTS_LIST.filter((item) => item.place === 2).length,
+  3: ACHIEVEMENTS_LIST.filter((item) => item.place === 3).length,
+};
+
+interface AchievementGroup {
+  key: string;
+  year: string;
+  event: string;
+  items: AchievementItem[];
+}
+
 export function AchievementsPage() {
   const [filter, setFilter] = useState<FilterValue>("all");
 
@@ -30,6 +44,24 @@ export function AchievementsPage() {
     const rank = Number(filter) as PlacementRank;
     return ACHIEVEMENTS_LIST.filter((item) => item.place === rank);
   }, [filter]);
+
+  const groupedAchievements = useMemo<AchievementGroup[]>(() => {
+    const groups: AchievementGroup[] = [];
+    const byKey = new Map<string, AchievementGroup>();
+
+    for (const item of filteredAchievements) {
+      const key = `${item.year}::${item.event}`;
+      let group = byKey.get(key);
+      if (!group) {
+        group = { key, year: item.year, event: item.event, items: [] };
+        byKey.set(key, group);
+        groups.push(group);
+      }
+      group.items.push(item);
+    }
+
+    return groups;
+  }, [filteredAchievements]);
 
   return (
     <div>
@@ -56,14 +88,24 @@ export function AchievementsPage() {
       </section>
 
       <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 sm:py-16">
-        {/* Highlight Strip — Hairline Editorial Columns */}
-        <section className="grid grid-cols-1 divide-y divide-[#E4E2DC] rounded-2xl border border-[#E4E2DC] bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
+        {/* Highlight Strip — Championship Gold Accent */}
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {HIGHLIGHT_TITLES.map((item) => (
-            <div key={item.id} className="p-6">
-              <h2 className="font-display text-2xl font-extrabold uppercase text-[#11131C]">
+            <div
+              key={item.id}
+              className="rounded-2xl border border-[#92400E]/25 bg-[#FEF3C7]/60 p-6"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#92400E]/25 bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#92400E]">
+                <span
+                  className="size-1.5 rounded-full bg-[#D97706]"
+                  aria-hidden="true"
+                />
+                Majstrovský titul
+              </span>
+              <h2 className="mt-3 font-display text-2xl font-extrabold uppercase text-[#11131C]">
                 {item.title}
               </h2>
-              <p className="mt-1 text-sm font-medium text-[#525866]">
+              <p className="mt-1 text-sm font-medium text-[#92400E]">
                 {item.subtitle}
               </p>
             </div>
@@ -77,83 +119,108 @@ export function AchievementsPage() {
               Zoznam úspechov
             </h2>
 
-            <div className="max-w-full overflow-x-auto pb-1 sm:pb-0">
+            <div className="w-full sm:w-auto">
               <Tabs
                 layoutId="achievements-filter"
                 value={filter}
                 onChange={(val) => setFilter(String(val) as FilterValue)}
                 variant="segmented"
                 highlightClassName="segmented-highlight-flat"
-                className="w-fit rounded-xl border border-[#E4E2DC] bg-[#F3F0EA] p-1"
+                className="w-full flex-wrap justify-between rounded-xl border border-[#E4E2DC] bg-[#F3F0EA] p-1 sm:w-fit sm:flex-nowrap"
               >
                 <Tab
                   value="all"
-                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
-                  Všetky ({ACHIEVEMENTS_LIST.length})
+                  Všetko ({ACHIEVEMENTS_LIST.length})
                 </Tab>
                 <Tab
                   value="1"
-                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
-                  1. miesto
+                  1. miesto ({MEDAL_COUNTS[1]})
                 </Tab>
                 <Tab
                   value="2"
-                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
-                  2. miesto
+                  2. miesto ({MEDAL_COUNTS[2]})
                 </Tab>
                 <Tab
                   value="3"
-                  className="whitespace-nowrap px-3 py-1.5 text-xs font-bold text-[#525866]"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
-                  3. miesto
+                  3. miesto ({MEDAL_COUNTS[3]})
                 </Tab>
               </Tabs>
             </div>
           </div>
 
-          <div className="mt-5 divide-y divide-[#E4E2DC] border-y border-[#11131C]/15 bg-white">
-            {filteredAchievements.map((item) => (
+          <div className="mt-5 space-y-4">
+            {groupedAchievements.map((group) => (
               <div
-                key={item.id}
-                className="flex flex-col gap-2.5 px-4 py-4 transition-colors hover:bg-[#FAFAF8] sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                key={group.key}
+                className="overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white"
               >
-                <div className="flex items-start gap-4 sm:items-center sm:gap-6">
-                  <span className="font-mono-tech w-16 shrink-0 text-sm font-bold text-[#C0182E] sm:w-20 sm:text-base">
-                    {item.year}
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-[#E4E2DC] bg-[#F3F0EA]/60 px-4 py-3 sm:px-5">
+                  <span className="font-mono-tech shrink-0 text-sm font-bold text-[#C0182E] sm:text-base">
+                    {group.year}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-extrabold text-[#11131C] sm:text-[15px]">
-                      {item.event}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#525866] sm:text-sm">
-                      {item.discipline}
-                    </p>
-                  </div>
+                  <h3 className="text-sm font-extrabold text-[#11131C] sm:text-base">
+                    {group.event}
+                  </h3>
                 </div>
 
-                <span
-                  className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${MEDAL_BADGE[item.place]}`}
-                >
-                  <span
-                    className={`size-2 rounded-full ${MEDAL_DOT[item.place]}`}
-                    aria-hidden="true"
-                  />
-                  {item.placeLabel}
-                </span>
+                <ul className="divide-y divide-[#E4E2DC]">
+                  {group.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-[#FAFAF8] sm:flex-row sm:items-center sm:justify-between sm:pl-12 sm:pr-5"
+                    >
+                      <span className="text-sm font-medium text-[#374151] sm:text-base">
+                        {item.discipline}
+                      </span>
+
+                      <span
+                        className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${MEDAL_BADGE[item.place]}`}
+                      >
+                        <span
+                          className={`size-2 rounded-full ${MEDAL_DOT[item.place]}`}
+                          aria-hidden="true"
+                        />
+                        {item.placeLabel}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
         </section>
 
-        <p className="mt-8 text-xs leading-relaxed text-[#6B7280]">
-          {ACHIEVEMENTS_SOURCES}
+        <p className="mt-8 text-xs leading-relaxed text-[#4B5563]">
+          <span>Zdroje: </span>
+          {ACHIEVEMENTS_SOURCE_ITEMS.map((source, index) => (
+            <Fragment key={source.label}>
+              {index > 0 ? <span aria-hidden="true"> · </span> : null}
+              {source.href ? (
+                <a
+                  href={source.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline"
+                >
+                  {source.label}
+                </a>
+              ) : (
+                <span>{source.label}</span>
+              )}
+            </Fragment>
+          ))}
         </p>
       </div>
     </div>

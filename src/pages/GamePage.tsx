@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Play, RotateCcw, Square } from "lucide-react";
-import { motion } from "motion/react";
+import { Award, Check, Play, RotateCcw, Square } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { InteractiveGlass } from "../components/LiquidGlass/Glass";
 import { LiquidGlassButton } from "../components/LiquidGlass/Button";
 import { StaticGlass } from "../components/LiquidGlass/StaticGlass";
@@ -24,13 +24,6 @@ import { cn } from "../utils/cn";
 
 type AssignedByCategory = Record<CategoryId, number[]>;
 
-const INITIAL_ASSIGNED: AssignedByCategory = {
-  costume: [],
-  gymnastics: [],
-  equipment: [],
-  competition: [],
-};
-
 const CATEGORY_TOP_BAR: Record<CategoryId, string> = {
   costume: "bg-[#C0182E]",
   gymnastics: "bg-[#0284C7]",
@@ -38,29 +31,184 @@ const CATEGORY_TOP_BAR: Record<CategoryId, string> = {
   competition: "bg-[#15803D]",
 };
 
+const STORAGE_KEY = "bona-hra-state-v1";
+
+interface StatusBannerState {
+  text: string;
+  showKeyHint?: boolean;
+}
+
+interface PersistedGameState {
+  assignedByCategory: AssignedByCategory;
+  errors: number;
+}
+
+function cloneInitialAssigned(): AssignedByCategory {
+  return {
+    costume: [],
+    gymnastics: [],
+    equipment: [],
+    competition: [],
+  };
+}
+
+function parseAssignedByCategory(rawAssigned: unknown): AssignedByCategory {
+  const nextAssigned = cloneInitialAssigned();
+  if (!rawAssigned || typeof rawAssigned !== "object") {
+    return nextAssigned;
+  }
+
+  const assignedRecord = rawAssigned as Record<string, unknown>;
+  const validCardIds = new Set(GAME_CARDS.map((c) => c.id));
+  const seenIds = new Set<number>();
+
+  for (const cat of GAME_CATEGORIES) {
+    const list = assignedRecord[cat.id];
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      if (
+        typeof item === "number" &&
+        validCardIds.has(item) &&
+        !seenIds.has(item)
+      ) {
+        seenIds.add(item);
+        nextAssigned[cat.id].push(item);
+      }
+    }
+  }
+
+  return nextAssigned;
+}
+
+function loadPersistedGameState(): PersistedGameState {
+  const fallback: PersistedGameState = {
+    assignedByCategory: cloneInitialAssigned(),
+    errors: 0,
+  };
+  if (typeof window === "undefined") return fallback;
+
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return fallback;
+
+    const record = parsed as Record<string, unknown>;
+    const rawErrors = record.errors;
+    const errors =
+      typeof rawErrors === "number" &&
+      Number.isInteger(rawErrors) &&
+      rawErrors >= 0
+        ? rawErrors
+        : 0;
+
+    return {
+      assignedByCategory: parseAssignedByCategory(record.assignedByCategory),
+      errors,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function buildAutoQueue(
+  assigned: AssignedByCategory,
+  startFromEmpty: boolean,
+) {
+  if (startFromEmpty) return [...GAME_CARDS];
+  const alreadyPlaced = new Set<number>();
+  for (const list of Object.values(assigned)) {
+    for (const id of list) alreadyPlaced.add(id);
+  }
+  return GAME_CARDS.filter((c) => !alreadyPlaced.has(c.id));
+}
+
+function getBaySurfaceClass(
+  isDragTarget: boolean,
+  isFull: boolean,
+  bgClass: string,
+): string {
+  if (isDragTarget) {
+    return "border-[#C0182E] !bg-[#FFF5F6] ring-1 ring-[#C0182E]";
+  }
+  if (isFull) {
+    return cn("border-rule", bgClass);
+  }
+  return cn("border-[#E4E2DC] hover:border-[#11131C]/40", bgClass);
+}
+
+function getDeckCardSurfaceClass(
+  isAssigned: boolean,
+  isSelected: boolean,
+): string {
+  if (isAssigned) {
+    return "cursor-default border-[#E4E2DC] !bg-[#F3F0EA]/80 opacity-45";
+  }
+  if (isSelected) {
+    return "border-[#C0182E] !bg-[#FFF5F6] ring-2 ring-[#C0182E]";
+  }
+  return "border-[#E4E2DC] !bg-[#FAFAF8] hover:border-[#11131C]/40 hover:!bg-white";
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 export function GamePage() {
-  // Start with card #1 already loaded on the scanning pad for zero-friction UX
-  const [selectedCardId, setSelectedCardId] = useState<number | null>(1);
-  const [assignedByCategory, setAssignedByCategory] =
-    useState<AssignedByCategory>(INITIAL_ASSIGNED);
-  const [errors, setErrors] = useState(0);
-  const [statusMessage, setStatusMessage] = useState(
-    "Kartička č. 01 (Mostík) je na snímacej podložke — klikni na priehradku pod rukou (alebo stlač 1–4).",
+  const shouldReduceMotion = useReducedMotion();
+  const [initialState] = useState<PersistedGameState>(() =>
+    loadPersistedGameState(),
   );
+
+  const initialAssignedIds = useMemo(() => {
+    const ids = new Set<number>();
+    for (const list of Object.values(initialState.assignedByCategory)) {
+      for (const id of list) ids.add(id);
+    }
+    return ids;
+  }, [initialState]);
+
+  const initialNextCard = useMemo(
+    () => GAME_CARDS.find((c) => !initialAssignedIds.has(c.id)) ?? null,
+    [initialAssignedIds],
+  );
+
+  // Start with the first unassigned card already loaded on the scanning pad for zero-friction UX
+  const [selectedCardId, setSelectedCardId] = useState<number | null>(
+    initialNextCard?.id ?? null,
+  );
+  const [assignedByCategory, setAssignedByCategory] =
+    useState<AssignedByCategory>(initialState.assignedByCategory);
+  const [errors, setErrors] = useState(initialState.errors);
+  const [statusState, setStatusState] = useState<StatusBannerState>(() => {
+    if (!initialNextCard) {
+      return {
+        text:
+          initialState.errors === 0
+            ? "Výborne! Všetkých 16 kartičiek je v priehradkách bez jedinej chyby."
+            : `Hotovo! Všetkých 16 kartičiek je roztriedených (počet chýb: ${initialState.errors}).`,
+      };
+    }
+    return {
+      text: `Kartička č. ${String(initialNextCard.id).padStart(2, "0")} (${initialNextCard.label}) je na snímacej podložke — klikni na priehradku pod rukou`,
+      showKeyHint: true,
+    };
+  });
   const [shakingCategory, setShakingCategory] = useState<CategoryId | null>(
     null,
   );
   const [dragOverCategory, setDragOverCategory] = useState<CategoryId | null>(
     null,
   );
+  const [confirmReset, setConfirmReset] = useState(false);
 
   // Dobot arm simulation state
-  const [robotPhase, setRobotPhase] = useState<RobotPhase>("carrying");
-  const [robotCardId, setRobotCardId] = useState<number | null>(1);
+  const [robotPhase, setRobotPhase] = useState<RobotPhase>(
+    initialNextCard ? "carrying" : "idle",
+  );
+  const [robotCardId, setRobotCardId] = useState<number | null>(
+    initialNextCard?.id ?? null,
+  );
   const [robotTargetCategory, setRobotTargetCategory] =
     useState<CategoryId | null>(null);
   const [isAutoRunning, setIsAutoRunning] = useState(false);
@@ -68,13 +216,37 @@ export function GamePage() {
 
   // Monotonic cancellation token for async animation sequences (manual + auto)
   const runTokenRef = useRef(0);
-  const assignedRef = useRef<AssignedByCategory>(INITIAL_ASSIGNED);
-  assignedRef.current = assignedByCategory;
+  const assignedRef = useRef<AssignedByCategory>(
+    initialState.assignedByCategory,
+  );
+  // Buffer 1 keypress during isBusy so rapid 1-4 sorting isn't silently dropped
+  const bufferedKeyCategoryRef = useRef<CategoryId | null>(null);
+
+  useEffect(() => {
+    assignedRef.current = assignedByCategory;
+  }, [assignedByCategory]);
 
   const cancelRunningAnimations = useCallback(() => {
     runTokenRef.current += 1;
     setIsBusy(false);
   }, []);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ assignedByCategory, errors }),
+      );
+    } catch {
+      // Ignore storage quota / privacy-mode errors
+    }
+  }, [assignedByCategory, errors]);
+
+  useEffect(() => {
+    if (!confirmReset) return;
+    const timer = window.setTimeout(() => setConfirmReset(false), 3500);
+    return () => window.clearTimeout(timer);
+  }, [confirmReset]);
 
   useEffect(() => {
     return () => {
@@ -112,9 +284,10 @@ export function GamePage() {
       setRobotPhase("scanning");
 
       if (announce) {
-        setStatusMessage(
-          `Načítaná značka S2M-${String(card.id).padStart(2, "0")} (${card.label}) — vyber priehradku pod rukou (1–4).`,
-        );
+        setStatusState({
+          text: `Načítaná značka S2M-${String(card.id).padStart(2, "0")} (${card.label}) — vyber priehradku pod rukou`,
+          showKeyHint: true,
+        });
       }
 
       await sleep(260);
@@ -127,6 +300,7 @@ export function GamePage() {
   const handleSelectCard = useCallback(
     (cardId: number) => {
       if (isAutoRunning || isBusy || assignedCardIds.has(cardId)) return;
+      setConfirmReset(false);
       void loadCardOntoPad(cardId, true);
     },
     [assignedCardIds, isAutoRunning, isBusy, loadCardOntoPad],
@@ -140,14 +314,15 @@ export function GamePage() {
 
       const token = ++runTokenRef.current;
       setIsBusy(true);
+      setConfirmReset(false);
 
       if (isCorrect) {
         setRobotCardId(card.id);
         setRobotTargetCategory(categoryId);
         setRobotPhase("placing");
-        setStatusMessage(
-          `Ruka prenáša S2M-${String(card.id).padStart(2, "0")} (${card.label}) do priehradky ${categoryObj.label}…`,
-        );
+        setStatusState({
+          text: `Ruka prenáša S2M-${String(card.id).padStart(2, "0")} (${card.label}) do priehradky ${categoryObj.label}…`,
+        });
 
         // Wait for the rigid IK arm to visibly arrive over the target bay before dropping
         await sleep(460);
@@ -167,22 +342,24 @@ export function GamePage() {
         const nextRemaining = GAME_CARDS.find((c) => !nextAssignedIds.has(c.id));
 
         if (!nextRemaining) {
+          bufferedKeyCategoryRef.current = null;
           setSelectedCardId(null);
           setRobotPhase("idle");
           setRobotCardId(null);
           setRobotTargetCategory(null);
           setIsBusy(false);
-          setStatusMessage(
-            errors === 0
-              ? "Výborne! Všetkých 16 kartičiek je v priehradkách bez jedinej chyby."
-              : `Hotovo! Všetkých 16 kartičiek je roztriedených (počet chýb: ${errors}).`,
-          );
+          setStatusState({
+            text:
+              errors === 0
+                ? "Výborne! Všetkých 16 kartičiek je v priehradkách bez jedinej chyby."
+                : `Hotovo! Všetkých 16 kartičiek je roztriedených (počet chýb: ${errors}).`,
+          });
           return;
         }
 
-        setStatusMessage(
-          `Uložené: S2M-${String(card.id).padStart(2, "0")} (${card.label}) → ${categoryObj.label}.`,
-        );
+        setStatusState({
+          text: `Uložené: S2M-${String(card.id).padStart(2, "0")} (${card.label}) → ${categoryObj.label}.`,
+        });
 
         await sleep(180);
         if (runTokenRef.current !== token) return;
@@ -198,9 +375,9 @@ export function GamePage() {
       setRobotTargetCategory(categoryId);
       setRobotPhase("error");
       setShakingCategory(categoryId);
-      setStatusMessage(
-        `Chyba: ${card.label} (S2M-${String(card.id).padStart(2, "0")}) nepatrí do ${categoryObj.label}. Skús inú priehradku.`,
-      );
+      setStatusState({
+        text: `Chyba: ${card.label} (S2M-${String(card.id).padStart(2, "0")}) nepatrí do ${categoryObj.label}. Skús inú priehradku.`,
+      });
 
       await sleep(480);
       if (runTokenRef.current !== token) return;
@@ -240,7 +417,7 @@ export function GamePage() {
     ],
   );
 
-  // Keyboard shortcuts 1-4 for fast tactile sorting while watching the arm
+  // Keyboard shortcuts 1-4 for fast tactile sorting while watching the arm (with 1-key buffer during isBusy)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -248,7 +425,6 @@ export function GamePage() {
         e.ctrlKey ||
         e.altKey ||
         isAutoRunning ||
-        isBusy ||
         completed ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -258,18 +434,39 @@ export function GamePage() {
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < GAME_CATEGORIES.length) {
         e.preventDefault();
-        handleSelectCategory(GAME_CATEGORIES[idx].id);
+        const categoryId = GAME_CATEGORIES[idx].id;
+        if (isBusy) {
+          bufferedKeyCategoryRef.current = categoryId;
+          return;
+        }
+        handleSelectCategory(categoryId);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [completed, handleSelectCategory, isAutoRunning, isBusy]);
 
+  useEffect(() => {
+    if (
+      !isBusy &&
+      !isAutoRunning &&
+      !completed &&
+      bufferedKeyCategoryRef.current
+    ) {
+      const nextCat = bufferedKeyCategoryRef.current;
+      bufferedKeyCategoryRef.current = null;
+      handleSelectCategory(nextCat);
+    }
+  }, [completed, handleSelectCategory, isAutoRunning, isBusy]);
+
   const handleReset = useCallback(() => {
     cancelRunningAnimations();
+    bufferedKeyCategoryRef.current = null;
+    setConfirmReset(false);
     setIsAutoRunning(false);
-    setAssignedByCategory(INITIAL_ASSIGNED);
-    assignedRef.current = INITIAL_ASSIGNED;
+    const freshAssigned = cloneInitialAssigned();
+    setAssignedByCategory(freshAssigned);
+    assignedRef.current = freshAssigned;
     setErrors(0);
     setShakingCategory(null);
     setDragOverCategory(null);
@@ -277,25 +474,29 @@ export function GamePage() {
     setRobotCardId(1);
     setRobotTargetCategory(null);
     setRobotPhase("carrying");
-    setStatusMessage(
-      "Hra resetovaná. Kartička č. 01 (Mostík) je pripravená — vyber priehradku pod rukou (1–4).",
-    );
+    setStatusState({
+      text: "Hra resetovaná. Kartička č. 01 (Mostík) je pripravená — vyber priehradku pod rukou",
+      showKeyHint: true,
+    });
   }, [cancelRunningAnimations]);
+
+  const handleResetClick = useCallback(() => {
+    if ((totalAssigned > 0 || errors > 0) && !confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    handleReset();
+  }, [confirmReset, errors, handleReset, totalAssigned]);
 
   // Clean sequential async loop for Auto mode (Scan -> Grip -> Carry to Bay -> Drop -> Next)
   const runAutoSequence = useCallback(async (startFromEmpty: boolean) => {
     const token = ++runTokenRef.current;
+    bufferedKeyCategoryRef.current = null;
+    setConfirmReset(false);
     setIsAutoRunning(true);
     setIsBusy(true);
 
-    const alreadyPlaced = new Set<number>();
-    if (!startFromEmpty) {
-      for (const list of Object.values(assignedRef.current)) {
-        for (const id of list) alreadyPlaced.add(id);
-      }
-    }
-
-    const queue = GAME_CARDS.filter((c) => !alreadyPlaced.has(c.id));
+    const queue = buildAutoQueue(assignedRef.current, startFromEmpty);
 
     for (const card of queue) {
       if (runTokenRef.current !== token) return;
@@ -305,9 +506,9 @@ export function GamePage() {
       setRobotCardId(card.id);
       setRobotTargetCategory(null);
       setRobotPhase("scanning");
-      setStatusMessage(
-        `[AUTO] Skenujem S2M-${String(card.id).padStart(2, "0")} (${card.label})…`,
-      );
+      setStatusState({
+        text: `[AUTO] Skenujem S2M-${String(card.id).padStart(2, "0")} (${card.label})…`,
+      });
 
       await sleep(340);
       if (runTokenRef.current !== token) return;
@@ -318,9 +519,9 @@ export function GamePage() {
 
       setRobotTargetCategory(card.category);
       setRobotPhase("placing");
-      setStatusMessage(
-        `[AUTO] Prenášam S2M-${String(card.id).padStart(2, "0")} → ${categoryObj?.label ?? card.category}`,
-      );
+      setStatusState({
+        text: `[AUTO] Prenášam S2M-${String(card.id).padStart(2, "0")} → ${categoryObj?.label ?? card.category}`,
+      });
 
       await sleep(540);
       if (runTokenRef.current !== token) return;
@@ -343,12 +544,14 @@ export function GamePage() {
     setRobotPhase("idle");
     setIsAutoRunning(false);
     setIsBusy(false);
-    setStatusMessage(
-      "Auto-simulácia dokončená: robotická ruka roztriedila všetkých 16 kartičiek.",
-    );
+    setStatusState({
+      text: "Auto-simulácia dokončená: robotická ruka roztriedila všetkých 16 kartičiek.",
+    });
   }, []);
 
   const toggleAutoDemo = useCallback(() => {
+    bufferedKeyCategoryRef.current = null;
+    setConfirmReset(false);
     if (isAutoRunning) {
       cancelRunningAnimations();
       setIsAutoRunning(false);
@@ -360,14 +563,17 @@ export function GamePage() {
         setRobotCardId(null);
         setRobotTargetCategory(null);
       }
-      setStatusMessage("Auto-simulácia pozastavená. Pokračuj manuálne.");
+      setStatusState({
+        text: "Auto-simulácia pozastavená. Pokračuj manuálne.",
+      });
       return;
     }
 
     if (completed) {
       cancelRunningAnimations();
-      setAssignedByCategory(INITIAL_ASSIGNED);
-      assignedRef.current = INITIAL_ASSIGNED;
+      const freshAssigned = cloneInitialAssigned();
+      setAssignedByCategory(freshAssigned);
+      assignedRef.current = freshAssigned;
       setErrors(0);
       void runAutoSequence(true);
       return;
@@ -383,6 +589,9 @@ export function GamePage() {
     runAutoSequence,
   ]);
 
+  const totalAttempts = TOTAL_GAME_CARDS + errors;
+  const accuracyPercent = Math.round((TOTAL_GAME_CARDS / totalAttempts) * 100);
+
   return (
     <div className="mx-auto max-w-[1160px] px-3 py-4 sm:px-6 sm:py-8">
       {/* Compact Header & HUD (mobile-optimized single-glance controls) */}
@@ -391,37 +600,24 @@ export function GamePage() {
           <h1 className="font-display text-2xl font-extrabold leading-tight tracking-[-0.025em] text-[#11131C] sm:text-4xl">
             Simulácia robotickej ruky
           </h1>
+          <p className="mt-1 text-xs leading-snug text-[#525866] sm:hidden">
+            Vyber kartičku a ťukni na priehradku pod ramenom robota.
+          </p>
           <p className="mt-1 hidden text-sm text-[#525866] sm:block">
             Vyber kartičku napravo (alebo nechaj automatický posun) a klikni na
             priehradku priamo pod ramenom robota, prípadne použi klávesy{" "}
-            <kbd className="rounded border border-[#E4E2DC] bg-white px-1.5 py-0.5 font-mono-tech text-[11px] font-bold text-[#11131C]">
+            <kbd className="rounded border border-[#E4E2DC] bg-white px-1.5 py-0.5 font-mono-tech text-xs font-bold text-[#11131C]">
               1–4
             </kbd>
             .
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-          <StaticGlass
-            roundedClass="rounded-full"
-            className="border border-[#E4E2DC] !bg-white px-3 py-1.5 text-[11px] font-bold text-[#11131C] sm:px-3.5 sm:text-xs"
-          >
-            <span className="font-mono-tech">
-              {totalAssigned}/{TOTAL_GAME_CARDS}
-            </span>
-          </StaticGlass>
-
-          <StaticGlass
-            roundedClass="rounded-full"
-            className="border border-[#E4E2DC] !bg-white px-3 py-1.5 text-[11px] font-bold text-[#11131C] sm:px-3.5 sm:text-xs"
-          >
-            <span className="font-mono-tech">Chyby: {errors}</span>
-          </StaticGlass>
-
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <LiquidGlassButton
             onClick={toggleAutoDemo}
             className={cn(
-              "px-3 py-1.5 text-[11px] font-bold whitespace-nowrap sm:px-3.5 sm:text-xs focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#FAFAF8]",
+              "min-h-[44px] px-3.5 py-2 text-xs font-bold whitespace-nowrap focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#FAFAF8]",
               isAutoRunning
                 ? "!bg-[#11131C] hover:!bg-[#232738] !text-white"
                 : "!bg-[#C0182E] hover:!bg-[#9E1023] !text-white shadow-[0_4px_12px_rgba(192,24,46,0.24)]",
@@ -430,12 +626,12 @@ export function GamePage() {
             <span className="inline-flex items-center gap-1.5">
               {isAutoRunning ? (
                 <>
-                  <Square className="size-3 fill-current" aria-hidden="true" />
+                  <Square className="size-3.5 fill-current" aria-hidden="true" />
                   Zastaviť auto
                 </>
               ) : (
                 <>
-                  <Play className="size-3 fill-current" aria-hidden="true" />
+                  <Play className="size-3.5 fill-current" aria-hidden="true" />
                   Auto simulácia
                 </>
               )}
@@ -443,22 +639,36 @@ export function GamePage() {
           </LiquidGlassButton>
 
           <LiquidGlassButton
-            onClick={handleReset}
-            className="!bg-white hover:!bg-[#F3F0EA] !text-[#11131C] border border-[#11131C] px-3 py-1.5 text-[11px] font-bold whitespace-nowrap sm:px-3.5 sm:text-xs focus-visible:ring-[#11131C] focus-visible:ring-offset-[#FAFAF8]"
+            onClick={handleResetClick}
+            className={cn(
+              "min-h-[44px] px-3.5 py-2 text-xs font-bold whitespace-nowrap focus-visible:ring-offset-[#FAFAF8]",
+              confirmReset
+                ? "!bg-[#FEF2F2] hover:!bg-[#FEE2E2] !text-[#C0182E] border border-[#C0182E] focus-visible:ring-[#C0182E]"
+                : "!bg-white hover:!bg-[#F3F0EA] !text-[#11131C] border border-[#11131C] focus-visible:ring-[#11131C]",
+            )}
           >
             <span className="inline-flex items-center gap-1.5">
-              <RotateCcw className="size-3" aria-hidden="true" />
-              <span className="hidden sm:inline">Hrať znova</span>
-              <span className="sm:hidden">Reset</span>
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              {confirmReset ? (
+                <>
+                  <span className="hidden sm:inline">Naozaj reset?</span>
+                  <span className="sm:hidden">Naozaj?</span>
+                </>
+              ) : (
+                <>
+                  <span className="hidden sm:inline">Hrať znova</span>
+                  <span className="sm:hidden">Reset</span>
+                </>
+              )}
             </span>
           </LiquidGlassButton>
         </div>
       </section>
 
-      {/* Responsive Cockpit: Desktop = side-by-side; Mobile = compact thumb-friendly workbench + horizontal card strip */}
-      <section className="mt-4 grid grid-cols-1 items-start gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.28fr_0.72fr]">
+      {/* Responsive Cockpit: Desktop = side-by-side equal height; Mobile = compact thumb-friendly workbench + horizontal card strip */}
+      <section className="mt-4 grid grid-cols-1 items-start gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.28fr_0.72fr] lg:items-stretch">
         {/* LEFT: Unified Workbench (Light Editorial Instrument Window) */}
-        <div className="overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white shadow-[0_14px_38px_rgba(17,19,28,0.06)]">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-rule bg-white shadow-[0_14px_38px_rgba(17,19,28,0.06)]">
           <RoboticArmWorkbench
             phase={robotPhase}
             activeCardId={robotCardId}
@@ -469,7 +679,7 @@ export function GamePage() {
           />
 
           {/* 4 Directly Integrated Clickable & Droppable Sorting Bays */}
-          <div className="grid grid-cols-2 gap-2 border-t border-[#E4E2DC] bg-[#F3F0EA] p-2.5 sm:grid-cols-4 sm:gap-2.5 sm:p-3">
+          <div className="grid auto-rows-fr grid-cols-2 gap-2 border-t border-rule bg-paper-warm p-2.5 sm:grid-cols-4 sm:gap-2.5 sm:p-3">
             {GAME_CATEGORIES.map((category, idx) => {
               const placedIds = assignedByCategory[category.id];
               const progress = getCategoryProgress(
@@ -479,12 +689,20 @@ export function GamePage() {
               const isFull = progress === CARDS_PER_CATEGORY;
               const isShaking = shakingCategory === category.id;
               const isDragTarget = dragOverCategory === category.id;
+              const slotIndices = [0, 1, 2, 3] as const;
 
               return (
                 <motion.div
                   key={category.id}
-                  animate={isShaking ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
-                  transition={{ duration: 0.3 }}
+                  className="h-full"
+                  animate={
+                    isShaking && !shouldReduceMotion
+                      ? { x: [0, -6, 6, -4, 4, 0] }
+                      : { x: 0 }
+                  }
+                  transition={
+                    shouldReduceMotion ? { duration: 0 } : { duration: 0.3 }
+                  }
                   onDragOver={(e) => {
                     e.preventDefault();
                     setDragOverCategory(category.id);
@@ -514,14 +732,10 @@ export function GamePage() {
                     magnetic={false}
                     onClick={() => handleSelectCategory(category.id)}
                     className={cn(
-                      "min-h-[96px] w-full border p-2.5 text-left transition-colors sm:min-h-[144px] sm:p-3 focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#F3F0EA]",
-                      isDragTarget
-                        ? "border-[#C0182E] !bg-[#FFF5F6] ring-1 ring-[#C0182E]"
-                        : isFull
-                          ? "border-[#16A34A]/50 !bg-[#F0FDF4]"
-                          : "border-[#E4E2DC] !bg-white hover:border-[#11131C]/40",
+                      "h-full w-full border p-2.5 text-left transition-colors sm:p-3 focus-visible:ring-[#C0182E] focus-visible:ring-offset-paper-warm",
+                      getBaySurfaceClass(isDragTarget, isFull, category.bgClass),
                     )}
-                    innerClassName="flex h-full min-h-[76px] w-full flex-col items-stretch justify-between text-left sm:min-h-[120px]"
+                    innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-2 text-left"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1.5">
@@ -531,61 +745,124 @@ export function GamePage() {
                             CATEGORY_TOP_BAR[category.id],
                           )}
                         />
-                        <span className="font-mono-tech text-[10px] font-bold text-[#525866]">
+                        <span className="font-mono-tech text-xs font-bold tabular-nums text-[#11131C]">
                           <span className="hidden sm:inline">[{idx + 1}] </span>
                           {progress}/{CARDS_PER_CATEGORY}
                         </span>
                       </div>
-                      <span className="mt-1.5 block text-xs font-bold leading-snug text-[#11131C] sm:mt-2 sm:text-[13px]">
+                      <span className="mt-1.5 block min-h-8 text-xs font-bold leading-snug text-[#11131C] sm:mt-2 sm:min-h-9 sm:text-[13px]">
                         {category.label}
                       </span>
                     </div>
 
+                    {/* Compact placed-card chips on mobile */}
                     {placedIds.length > 0 ? (
-                      <div className="mt-1.5 flex flex-wrap gap-1 sm:mt-2">
+                      <div className="flex flex-wrap gap-1 sm:hidden">
                         {placedIds.map((id) => (
                           <span
                             key={id}
-                            className="inline-flex items-center gap-1 rounded border border-[#E4E2DC] bg-[#FAFAF8] px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#11131C]"
+                            className={cn(
+                              "font-mono-tech inline-flex h-5 items-center rounded border border-rule px-1.5 text-[11px] font-bold tabular-nums",
+                              category.chipBgClass,
+                            )}
                           >
                             #{String(id).padStart(2, "0")}
                           </span>
                         ))}
                       </div>
-                    ) : (
-                      <span className="mt-1.5 text-[11px] font-medium text-[#64748B] sm:mt-2">
-                        {isFull ? "Kompletné ✓" : "Ťukni pre uloženie"}
-                      </span>
-                    )}
+                    ) : null}
+
+                    {/* Fixed 4-slot tray on sm+ */}
+                    <div className="hidden gap-1 sm:grid sm:grid-cols-1 sm:grid-rows-4">
+                      {slotIndices.map((slotIdx) => {
+                        if (slotIdx >= placedIds.length) {
+                          return (
+                            <span
+                              key={`empty-${category.id}-${slotIdx}`}
+                              aria-hidden="true"
+                              className="flex h-6 items-center justify-center rounded border border-dashed border-[#11131C]/12 bg-white/40"
+                            />
+                          );
+                        }
+                        const id = placedIds[slotIdx];
+                        const placedCard = GAME_CARDS.find((c) => c.id === id);
+                        return (
+                          <span
+                            key={id}
+                            title={
+                              placedCard
+                                ? `${placedCard.label} (S2M-${String(id).padStart(2, "0")})`
+                                : undefined
+                            }
+                            className={cn(
+                              "inline-flex h-6 min-w-0 items-center gap-1 rounded border border-rule px-1.5 text-[11px] font-semibold",
+                              category.chipBgClass,
+                            )}
+                          >
+                            <span className="font-mono-tech shrink-0 font-bold tabular-nums">
+                              #{String(id).padStart(2, "0")}
+                            </span>
+                            {placedCard ? (
+                              <span className="hidden truncate sm:inline">
+                                · {placedCard.shortLabel}
+                              </span>
+                            ) : null}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </InteractiveGlass>
                 </motion.div>
               );
             })}
           </div>
 
-          {/* Editorial Ink Status Ticker inside Workbench */}
+          {/* Warm Light Status Ticker + Telemetry inside Workbench */}
           <div
             role="status"
             aria-live="polite"
-            className="border-t border-[#11131C] bg-[#11131C] px-3.5 py-2 text-xs font-medium text-white/90 sm:px-4 sm:py-2.5 sm:text-sm"
+            className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule bg-paper-warm px-3.5 py-2 text-xs font-medium leading-snug text-[#11131C] sm:min-h-11 sm:px-4 sm:text-sm"
           >
-            {statusMessage}
+            <span>
+              {statusState.text}
+              {statusState.showKeyHint ? (
+                <>
+                  <span className="hidden text-ink-muted sm:inline">
+                    {" "}
+                    (alebo stlač 1–4)
+                  </span>
+                  .
+                </>
+              ) : null}
+            </span>
+
+            <div className="font-mono-tech flex shrink-0 items-center gap-2.5 text-xs font-bold tabular-nums">
+              <span className="text-[#11131C]">
+                {totalAssigned}/{TOTAL_GAME_CARDS}
+              </span>
+              <span className="text-rule" aria-hidden="true">
+                ·
+              </span>
+              <span className={errors > 0 ? "text-[#C0182E]" : "text-ink-muted"}>
+                Chyby: {errors}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* RIGHT (Desktop 4x4) / BOTTOM (Mobile horizontal swipe strip): Marked Card Deck */}
-        <div className="overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white shadow-[0_14px_38px_rgba(17,19,28,0.06)]">
-          <div className="flex items-center justify-between gap-2 border-b border-[#E4E2DC] bg-[#F3F0EA] px-4 py-2">
-            <h2 className="font-mono-tech text-[11px] font-bold tracking-wider text-[#11131C] uppercase">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-rule bg-white shadow-[0_14px_38px_rgba(17,19,28,0.06)]">
+          <div className="flex items-center justify-between gap-2 border-b border-rule bg-paper-warm px-4 py-2.5">
+            <h2 className="font-mono-tech text-xs font-bold tracking-wider text-[#11131C] uppercase">
               Kartičky · 16 ks
             </h2>
-            <span className="font-mono-tech text-[11px] text-[#525866]">
+            <span className="font-mono-tech text-xs text-ink-muted">
               <span className="lg:hidden">Potiahni →</span>
               <span className="hidden lg:inline">S2M-01–16</span>
             </span>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto p-3 snap-x snap-mandatory lg:grid lg:grid-cols-4 lg:overflow-visible lg:p-3.5">
+          <div className="flex touch-pan-x gap-2 overflow-x-auto p-3 snap-x snap-mandatory lg:grid lg:flex-1 lg:auto-rows-fr lg:grid-cols-4 lg:overflow-visible lg:p-3.5">
             {GAME_CARDS.map((card) => {
               const isAssigned = assignedCardIds.has(card.id);
               const isSelected = selectedCardId === card.id;
@@ -593,7 +870,7 @@ export function GamePage() {
               return (
                 <div
                   key={card.id}
-                  className="w-[72px] shrink-0 snap-start lg:w-auto"
+                  className="w-[92px] shrink-0 snap-start lg:h-full lg:w-auto"
                   draggable={!isAssigned && !isAutoRunning && !isBusy}
                   onDragStart={(e) => {
                     if (isAssigned || isAutoRunning || isBusy) return;
@@ -604,43 +881,44 @@ export function GamePage() {
                   <InteractiveGlass
                     as="button"
                     type="button"
-                    disabled={isAssigned || isAutoRunning}
+                    disabled={isAssigned || isAutoRunning || isBusy}
                     ariaLabel={`Kartička ${card.id}: ${card.label}${isAssigned ? " (zaradená)" : ""}`}
                     aria-pressed={isSelected}
-                    springScale={!isAssigned && !isAutoRunning}
+                    title={card.label}
+                    springScale={!isAssigned && !isAutoRunning && !isBusy}
                     magnetic={false}
                     roundedClass="rounded-xl"
                     onClick={() => handleSelectCard(card.id)}
                     className={cn(
-                      "aspect-square w-full border p-1.5 transition-colors focus-visible:ring-[#C0182E] focus-visible:ring-offset-white",
-                      isAssigned
-                        ? "cursor-default border-[#E4E2DC] !bg-[#F3F0EA]/80 opacity-40"
-                        : isSelected
-                          ? "border-[#C0182E] !bg-[#FFF5F6] ring-2 ring-[#C0182E]"
-                          : "border-[#E4E2DC] !bg-[#FAFAF8] hover:border-[#11131C]/40 hover:!bg-white",
+                      "min-h-[98px] w-full border p-1.5 transition-colors lg:h-full focus-visible:ring-[#C0182E] focus-visible:ring-offset-white",
+                      getDeckCardSurfaceClass(isAssigned, isSelected),
                     )}
-                    innerClassName="relative flex items-center justify-center pt-3.5"
+                    innerClassName="relative flex h-full flex-col items-center justify-between gap-1 pt-5"
                   >
-                    <span className="font-mono-tech absolute top-0 left-0 inline-flex h-4 min-w-[20px] items-center justify-center rounded bg-[#11131C] px-1 text-[9px] font-bold text-white">
+                    <span className="font-mono-tech absolute top-0 left-0 inline-flex h-5 min-w-[24px] items-center justify-center rounded bg-[#11131C] px-1 text-[11px] font-bold text-white">
                       {String(card.id).padStart(2, "0")}
                     </span>
 
                     {isAssigned ? (
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 right-0 inline-flex size-4 items-center justify-center rounded-full bg-[#16A34A] text-white"
+                        className="absolute top-0 right-0 inline-flex size-5 items-center justify-center rounded-full bg-[#16A34A] text-white"
                       >
-                        <Check className="size-2.5" strokeWidth={3} />
+                        <Check className="size-3" strokeWidth={3} />
                       </span>
                     ) : (
-                      <span className="absolute top-0 right-0 opacity-80">
-                        <MarkerBadge cardId={card.id} className="size-3.5" />
+                      <span className="absolute top-0 right-0 opacity-85">
+                        <MarkerBadge cardId={card.id} className="size-4" />
                       </span>
                     )}
 
-                    <div className="size-11 sm:size-12">
+                    <div className="size-11">
                       <CardArtwork cardId={card.id} />
                     </div>
+
+                    <span className="w-full truncate text-center text-[11px] font-semibold leading-tight text-[#11131C]">
+                      {card.shortLabel}
+                    </span>
                   </InteractiveGlass>
                 </div>
               );
@@ -648,6 +926,119 @@ export function GamePage() {
           </div>
         </div>
       </section>
+
+      {/* Peak-End Celebratory Completion Summary Card */}
+      {completed ? (
+        <StaticGlass
+          roundedClass="rounded-2xl"
+          className="mt-5 flex w-full border border-[#16A34A]/40 bg-[#F0FDF4]! p-5 sm:p-6"
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#16A34A] text-white">
+                <Award className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-mono-tech text-xs font-bold tracking-wider text-[#166534] uppercase">
+                  Úloha splnená
+                </p>
+                <h2 className="font-display mt-0.5 text-xl font-extrabold text-[#11131C] sm:text-2xl">
+                  Všetkých 16 kartičiek roztriedených
+                </h2>
+              </div>
+            </div>
+
+            <LiquidGlassButton
+              onClick={handleReset}
+              className="min-h-11 shrink-0 bg-[#C0182E]! px-5 py-2.5 text-xs font-bold text-white! shadow-[0_4px_12px_rgba(192,24,46,0.24)] hover:bg-primary-hover! focus-visible:ring-[#C0182E] focus-visible:ring-offset-[#F0FDF4]"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                Hrať znova
+              </span>
+            </LiquidGlassButton>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="rounded-xl border border-rule bg-white px-3 py-2.5">
+              <div className="font-mono-tech text-xs font-semibold text-ink-muted">
+                Úspešnosť
+              </div>
+              <div className="font-display mt-0.5 text-lg font-extrabold tabular-nums text-[#11131C] sm:text-xl">
+                {accuracyPercent} %
+              </div>
+            </div>
+            <div className="rounded-xl border border-rule bg-white px-3 py-2.5">
+              <div className="font-mono-tech text-xs font-semibold text-ink-muted">
+                Zaradené
+              </div>
+              <div className="font-display mt-0.5 text-lg font-extrabold tabular-nums text-[#11131C] sm:text-xl">
+                {totalAssigned}/{TOTAL_GAME_CARDS}
+              </div>
+            </div>
+            <div className="rounded-xl border border-rule bg-white px-3 py-2.5">
+              <div className="font-mono-tech text-xs font-semibold text-ink-muted">
+                Počet chýb
+              </div>
+              <div className="font-display mt-0.5 text-lg font-extrabold tabular-nums text-[#11131C] sm:text-xl">
+                {errors}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {GAME_CATEGORIES.map((cat) => (
+              <div
+                key={cat.id}
+                className={cn(
+                  "flex items-center justify-between rounded-xl border border-rule px-3 py-2 text-xs font-bold text-[#11131C]",
+                  cat.bgClass,
+                )}
+              >
+                <span className="truncate">{cat.label}</span>
+                <span className="font-mono-tech ml-2 shrink-0 tabular-nums text-[#166534]">
+                  {assignedByCategory[cat.id].length}/{CARDS_PER_CATEGORY} ✓
+                </span>
+              </div>
+            ))}
+          </div>
+        </StaticGlass>
+      ) : null}
+
+      {/* Educational Context Card: Dobot Magician + Scene2Model */}
+      <StaticGlass
+        roundedClass="rounded-2xl"
+        className="mt-5 flex w-full border border-rule bg-white! p-4 sm:p-5"
+      >
+        <p className="font-mono-tech text-xs font-bold tracking-wider text-[#C0182E] uppercase">
+          Univerzitný kontext · Manažérske hry a simulácie
+        </p>
+        <h2 className="font-display mt-1 text-lg font-extrabold text-[#11131C] sm:text-xl">
+          Ako funguje fyzická simulácia Dobot Magician + Scene2Model
+        </h2>
+        <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-[#525866]">
+          Táto interaktívna úloha simuluje reálne laboratórne cvičenie z predmetu{" "}
+          <strong className="font-semibold text-[#11131C]">
+            Manažérske hry a simulácie
+          </strong>
+          . V skutočnom prostredí{" "}
+          <strong className="font-semibold text-[#11131C]">Scene2Model</strong>{" "}
+          sníma horná kamera 16 fyzických kartičiek s vizuálnymi značkami (
+          <code className="font-mono-tech text-xs text-[#11131C]">
+            S2M-01
+          </code>{" "}
+          až{" "}
+          <code className="font-mono-tech text-xs text-[#11131C]">
+            S2M-16
+          </code>
+          ), rozpozná ich a robotická ruka{" "}
+          <strong className="font-semibold text-[#11131C]">
+            Dobot Magician
+          </strong>{" "}
+          ich pomocou podtlakovej prísavky automaticky roztriedi do štyroch
+          tematických priehradiek: Kostým, Gymnastický prvok, Náčinie a Súťaž.
+        </p>
+      </StaticGlass>
     </div>
   );
 }

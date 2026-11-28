@@ -158,5 +158,23 @@ export const ACHIEVEMENTS_LIST: readonly AchievementItem[] = [
   },
 ] as const;
 
+export interface SourceLink {
+  label: string;
+  href?: string;
+}
+
+export const ACHIEVEMENTS_SOURCE_ITEMS: readonly SourceLink[] = [
+  {
+    label:
+      "Správa mesta Považská Bystrica o výchovno-vzdelávacej činnosti za šk. rok 2023/2024",
+  },
+  { label: "MY Považská (SME), 2024" },
+  {
+    label: "mazoretkybona.webnode.sk",
+    href: "https://mazoretkybona.webnode.sk",
+  },
+  { label: "MY Považská (SME), 2006" },
+] as const;
+
 export const ACHIEVEMENTS_SOURCES =
   "Zdroje: Správa mesta Považská Bystrica o výchovno-vzdelávacej činnosti za šk. rok 2023/2024 · MY Považská (SME), 2024 · mazoretkybona.webnode.sk · MY Považská (SME), 2006";

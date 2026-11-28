@@ -17,6 +17,11 @@ describe("gameCards data & helpers", () => {
     const ids = new Set(GAME_CARDS.map((card) => card.id));
     expect(ids.size).toBe(16);
 
+    for (const card of GAME_CARDS) {
+      expect(card.label.trim().length).toBeGreaterThan(0);
+      expect(card.shortLabel.trim().length).toBeGreaterThan(0);
+    }
+
     for (const category of GAME_CATEGORIES) {
       const count = GAME_CARDS.filter(
         (card) => card.category === category.id,
