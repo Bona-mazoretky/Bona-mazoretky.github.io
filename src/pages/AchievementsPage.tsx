@@ -1,5 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
+import { Medal, Trophy } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Tabs, Tab } from "../components/LiquidGlass/Tabs";
+import { ThreadsBackground } from "../components/ThreadsBackground";
+import { EASE } from "../utils/springConfig";
 import {
   ACHIEVEMENTS_HERO,
   ACHIEVEMENTS_LIST,
@@ -11,16 +15,10 @@ import {
 
 type FilterValue = "all" | "1" | "2" | "3";
 
-const MEDAL_DOT: Record<PlacementRank, string> = {
-  1: "bg-[#D97706]",
-  2: "bg-[#64748B]",
-  3: "bg-[#C2410C]",
-};
-
-const MEDAL_BADGE: Record<PlacementRank, string> = {
-  1: "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
-  2: "bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]",
-  3: "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]",
+const MEDAL_TEXT: Record<PlacementRank, string> = {
+  1: "text-[#B45309]",
+  2: "text-[#475569]",
+  3: "text-[#C2410C]",
 };
 
 const MEDAL_COUNTS: Record<PlacementRank, number> = {
@@ -38,6 +36,7 @@ interface AchievementGroup {
 
 export function AchievementsPage() {
   const [filter, setFilter] = useState<FilterValue>("all");
+  const shouldReduceMotion = useReducedMotion();
 
   const filteredAchievements = useMemo(() => {
     if (filter === "all") return ACHIEVEMENTS_LIST;
@@ -65,58 +64,65 @@ export function AchievementsPage() {
 
   return (
     <div>
-      {/* Championship Header (No placeholder box, real visual proof) */}
-      <section className="border-b border-[#E4E2DC] bg-[#F3F0EA]">
-        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.15fr_0.85fr]">
-          <div>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.03em] text-[#11131C] sm:text-5xl">
-              {ACHIEVEMENTS_HERO.title}
-            </h1>
-            <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-[#525866] sm:text-base">
-              {ACHIEVEMENTS_HERO.description}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white p-4 shadow-[0_12px_32px_rgba(17,19,28,0.06)]">
-            <img
-              src="/images/trophy-medal.jpg"
-              alt="Zlatý majstrovský pohár a medaila"
-              className="aspect-[16/9] w-full max-w-[360px] object-contain"
-            />
-          </div>
+      {/* Championship Header */}
+      <section className="relative overflow-hidden border-b border-rule bg-paper-warm">
+        <ThreadsBackground />
+        <div className="relative z-10 mx-auto max-w-[1160px] px-4 py-10 sm:px-6 sm:py-14">
+          <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-ink sm:text-5xl">
+            {ACHIEVEMENTS_HERO.title.replace(/ BONA$/, "")}{" "}
+            <span className="italic text-primary">BONA</span>
+          </h1>
+          <p className="mt-4 max-w-[54ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+            {ACHIEVEMENTS_HERO.description}
+          </p>
         </div>
       </section>
 
       <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 sm:py-16">
-        {/* Highlight Strip — Championship Gold Accent */}
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {HIGHLIGHT_TITLES.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-2xl border border-[#92400E]/25 bg-[#FEF3C7]/60 p-6"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#92400E]/25 bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#92400E]">
-                <span
-                  className="size-1.5 rounded-full bg-[#D97706]"
-                  aria-hidden="true"
-                />
-                Majstrovský titul
-              </span>
-              <h2 className="mt-3 font-display text-2xl font-extrabold uppercase text-[#11131C]">
-                {item.title}
-              </h2>
-              <p className="mt-1 text-sm font-medium text-[#92400E]">
-                {item.subtitle}
-              </p>
-            </div>
-          ))}
+        {/* Highlight Strip — Chamfered Editorial Championship Cards (jjettas-inspired) */}
+        <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {HIGHLIGHT_TITLES.map((item, idx) => {
+            const lastSpace = item.title.lastIndexOf(" ");
+            const leading = lastSpace >= 0 ? item.title.slice(0, lastSpace) : "";
+            const trailing =
+              lastSpace >= 0 ? item.title.slice(lastSpace + 1) : item.title;
+
+            return (
+              <article
+                key={item.id}
+                className="relative flex flex-col justify-between bg-blush p-6 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,0_100%)]"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <h2 className="font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
+                    {leading ? (
+                      <>
+                        <span>{leading} </span>
+                        <span className="italic text-primary">{trailing}</span>
+                      </>
+                    ) : (
+                      <span className="italic text-primary">{trailing}</span>
+                    )}
+                  </h2>
+                  <span className="font-mono-tech shrink-0 text-xs font-bold text-primary">
+                    [{String(idx + 1).padStart(2, "0")}]
+                  </span>
+                </div>
+
+                <div className="mt-6 border-t border-primary/15 pt-3">
+                  <p className="font-mono-tech text-xs font-bold uppercase tracking-[0.04em] text-oxblood">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </section>
 
         {/* Results Ledger with Segmented Filter */}
-        <section className="mt-12">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-[#11131C] sm:text-3xl">
-              Zoznam úspechov
+        <section className="mt-14">
+          <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end">
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-3xl">
+              Zoznam <span className="italic text-primary">úspechov</span>
             </h2>
 
             <div className="w-full sm:w-auto">
@@ -127,12 +133,12 @@ export function AchievementsPage() {
                 variant="segmented"
                 highlightClassName="segmented-highlight-flat"
                 aria-label="Filter umiestnení"
-                className="w-full flex-wrap justify-between rounded-xl border border-[#E4E2DC] bg-[#F3F0EA] p-1 sm:w-fit sm:flex-nowrap"
+                className="w-full flex-wrap justify-between rounded-xl border border-rule bg-paper-warm p-1 sm:w-fit sm:flex-nowrap"
               >
                 <Tab
                   value="all"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   Všetko ({ACHIEVEMENTS_LIST.length})
@@ -140,7 +146,7 @@ export function AchievementsPage() {
                 <Tab
                   value="1"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   1. miesto ({MEDAL_COUNTS[1]})
@@ -148,7 +154,7 @@ export function AchievementsPage() {
                 <Tab
                   value="2"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   2. miesto ({MEDAL_COUNTS[2]})
@@ -156,7 +162,7 @@ export function AchievementsPage() {
                 <Tab
                   value="3"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   3. miesto ({MEDAL_COUNTS[3]})
@@ -165,51 +171,60 @@ export function AchievementsPage() {
             </div>
           </div>
 
-          <div
+          <motion.div
+            key={filter}
             id="achievements-panel"
             role="tabpanel"
             aria-labelledby={`tab-${filter}`}
-            className="mt-5 space-y-4"
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.12 : 0.2,
+              ease: EASE.out,
+            }}
+            className="divide-y divide-rule border-b border-rule"
           >
             {groupedAchievements.map((group) => (
               <div
                 key={group.key}
-                className="overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white"
+                className="grid grid-cols-1 gap-3 py-5 md:grid-cols-[100px_1fr] md:gap-6"
               >
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-[#E4E2DC] bg-[#F3F0EA]/60 px-4 py-3 sm:px-5">
-                  <span className="font-mono-tech shrink-0 text-sm font-bold text-[#C0182E] sm:text-base">
-                    {group.year}
-                  </span>
-                  <h3 className="text-sm font-extrabold text-[#11131C] sm:text-base">
-                    {group.event}
-                  </h3>
+                <div className="font-mono-tech text-lg font-bold tracking-[-0.02em] text-primary sm:text-xl">
+                  {group.year}
                 </div>
 
-                <ul className="divide-y divide-[#E4E2DC]">
-                  {group.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-[#FAFAF8] sm:flex-row sm:items-center sm:justify-between sm:pl-12 sm:pr-5"
-                    >
-                      <span className="text-sm font-medium text-[#374151] sm:text-base">
-                        {item.discipline}
-                      </span>
+                <div>
+                  <h3 className="font-display text-base font-extrabold text-ink sm:text-lg">
+                    {group.event}
+                  </h3>
 
-                      <span
-                        className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${MEDAL_BADGE[item.place]}`}
+                  <ul className="mt-2.5 divide-y divide-rule/70">
+                    {group.items.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-col gap-2 py-2.5 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                       >
+                        <span className="text-sm font-medium text-ink/85 sm:text-base">
+                          {item.discipline}
+                        </span>
+
                         <span
-                          className={`size-2 rounded-full ${MEDAL_DOT[item.place]}`}
-                          aria-hidden="true"
-                        />
-                        {item.placeLabel}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                          className={`font-mono-tech inline-flex shrink-0 items-center gap-2 text-xs font-bold tabular-nums sm:w-28 sm:justify-start ${MEDAL_TEXT[item.place]}`}
+                        >
+                          {item.place === 1 ? (
+                            <Trophy className="size-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Medal className="size-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                          <span>{item.placeLabel}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             ))}
-          </div>
+          </motion.div>
         </section>
 
         <p className="mt-8 text-xs leading-relaxed text-[#4B5563]">

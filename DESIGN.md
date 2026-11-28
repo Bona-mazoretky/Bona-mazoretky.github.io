@@ -21,25 +21,31 @@ colors:
   cat-competition: "#DCFCE7"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Onest, system-ui, sans-serif"
+    fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
     fontSize: "4rem"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.03em"
+  editorial:
+    fontFamily: "Fraunces, Georgia, serif"
+    fontSize: "4rem"
+    fontWeight: 700
+    lineHeight: 1.02
+    letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Bricolage Grotesque, Onest, system-ui, sans-serif"
+    fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.12
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Onest, system-ui, -apple-system, sans-serif"
+    fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.3
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "Onest, system-ui, -apple-system, sans-serif"
+    fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
@@ -134,8 +140,8 @@ A restrained white-and-ink foundation punctuated by BONA crimson and semantic pa
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (with `Onest, system-ui, sans-serif` fallback)
-**Body Font:** Onest (with `system-ui, -apple-system, sans-serif` fallback)
+**Display Font:** Albert Sans (upright) paired with **Fraunces** (italic editorial accents, `system-ui, -apple-system, sans-serif` fallback)
+**Body Font:** Albert Sans (with `system-ui, -apple-system, sans-serif` fallback)
 **Label/Mono Font:** JetBrains Mono (with `ui-monospace, SFMono-Regular, monospace` fallback) — used strictly for robotic arm telemetry, Scene2Model marker IDs, coordinates, and tabular counters.
 
 **Character:** Expressive neo-grotesque editorial display in natural sentence case paired with a crisp 16px Slovak body face and monospace laboratory telemetry.

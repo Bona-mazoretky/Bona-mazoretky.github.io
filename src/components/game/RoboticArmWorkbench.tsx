@@ -270,7 +270,7 @@ export function RoboticArmWorkbench({
             style={{ backgroundColor: statusDotColor }}
           />
           <span className="font-mono-tech text-xs font-bold tracking-wider text-[#11131C] uppercase">
-            Dobot Magician
+            Robotická ruka
           </span>
           {isAutoRunning ? (
             <span className="rounded-full bg-[#C0182E] px-2 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase">
@@ -300,7 +300,7 @@ export function RoboticArmWorkbench({
           viewBox="0 0 760 250"
           className="h-auto w-full select-none"
           role="img"
-          aria-label="Kinematická simulácia robotickej ruky Dobot Magician"
+          aria-label="Kinematická simulácia robotickej ruky"
         >
           <defs>
             <pattern

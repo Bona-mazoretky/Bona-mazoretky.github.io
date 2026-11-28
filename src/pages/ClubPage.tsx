@@ -1,4 +1,6 @@
 import { Fragment } from "react";
+import { InteractiveGlass } from "../components/LiquidGlass/Glass";
+import { ThreadsBackground } from "../components/ThreadsBackground";
 import {
   AGE_CATEGORIES,
   CLUB_COACHES,
@@ -12,18 +14,20 @@ export function ClubPage() {
   return (
     <div>
       {/* Editorial Hero */}
-      <section className="border-b border-[#E4E2DC] bg-[#F3F0EA]">
-        <div className="mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+      <section className="relative overflow-hidden border-b border-rule bg-paper-warm">
+        <ThreadsBackground />
+        <div className="relative z-10 mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.03em] text-[#11131C] sm:text-5xl">
-              {CLUB_HERO.title}
+            <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-ink sm:text-5xl">
+              {CLUB_HERO.title.replace(/ BONA$/, "")}{" "}
+              <span className="italic text-primary">BONA</span>
             </h1>
-            <p className="mt-5 max-w-[54ch] text-sm leading-relaxed text-[#374151] sm:text-base">
+            <p className="mt-5 max-w-[54ch] text-sm leading-relaxed text-ink-muted sm:text-base">
               {CLUB_HERO.description}
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[#11131C]/10 bg-white shadow-[0_16px_40px_rgba(17,19,28,0.1)]">
+          <div className="overflow-hidden rounded-2xl bg-white">
             <img
               src="/images/club-parade.jpg"
               alt="Mažoretky BONA pri vystúpení v meste"
@@ -34,43 +38,66 @@ export function ClubPage() {
       </section>
 
       <div className="mx-auto max-w-[1160px] space-y-14 px-4 py-12 sm:px-6 sm:py-16">
-        {/* Leader — Editorial Architectural Split (no SaaS white card box) */}
-        <section className="border-t-2 border-[#11131C] pt-6">
+        {/* Leader — Editorial Architectural Split */}
+        <section className="border-t-2 border-ink pt-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <div className="md:col-span-5">
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#11131C] uppercase sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-3xl">
                 {CLUB_LEADER.sectionTitle}
               </h2>
-              <p className="mt-3 text-xl font-extrabold text-[#11131C]">
+              <p className="font-display mt-3 text-xl font-extrabold italic text-ink">
                 {CLUB_LEADER.name}
               </p>
-              <p className="mt-0.5 text-sm font-bold text-[#C0182E]">
+              <p className="mt-0.5 text-sm font-bold text-primary">
                 {CLUB_LEADER.role}
               </p>
             </div>
             <div className="md:col-span-7 md:pt-1">
-              <p className="max-w-[65ch] text-base leading-relaxed text-[#374151]">
+              <p className="max-w-[65ch] text-base leading-relaxed text-ink/85">
                 {CLUB_LEADER.bio}
               </p>
             </div>
           </div>
         </section>
 
-        {/* Coaches — Typographic Hairline Roster */}
+        {/* Coaches — Tinted Blush Editorial Cards (awwwards-inspired) */}
         <section>
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#11131C] uppercase sm:text-3xl">
-            Trénerky
-          </h2>
-          <div className="mt-5 grid grid-cols-1 divide-y divide-[#E4E2DC] border-y border-[#E4E2DC] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
-            {CLUB_COACHES.map((coach) => (
-              <div key={coach.id} className="px-0 py-4 sm:px-4 lg:py-6">
-                <h3 className="text-base font-extrabold leading-snug text-[#11131C]">
-                  {coach.name}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-[#C0182E]">
-                  {coach.category}
-                </p>
-              </div>
+          <div className="flex items-baseline justify-between border-b-2 border-ink pb-3">
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-3xl">
+              Trénerky <span className="italic text-primary">BONA</span>
+            </h2>
+            <span className="font-mono-tech text-xs font-bold text-ink-muted">
+              [ {String(CLUB_COACHES.length).padStart(2, "0")} ]
+            </span>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {CLUB_COACHES.map((coach, idx) => (
+              <InteractiveGlass
+                key={coach.id}
+                as="article"
+                roundedClass="rounded-2xl"
+                springScale
+                magnetic={false}
+                className="w-full !bg-blush p-5"
+                innerClassName="flex h-full flex-col justify-between gap-6"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-tech text-xs font-bold text-primary">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="h-px flex-1 mx-3 bg-primary/20" aria-hidden="true" />
+                </div>
+
+                <div>
+                  <h3 className="font-display text-lg font-extrabold leading-snug text-ink">
+                    {coach.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm font-semibold italic text-primary">
+                    {coach.category}
+                  </p>
+                </div>
+              </InteractiveGlass>
             ))}
           </div>
         </section>
@@ -78,8 +105,8 @@ export function ClubPage() {
         {/* Categories & Contact — High-contrast Editorial Pair */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-[#E4E2DC] bg-white p-7 sm:p-8">
-            <h2 className="font-display text-2xl font-extrabold uppercase text-[#11131C]">
-              Vekové kategórie
+            <h2 className="font-display text-2xl font-extrabold text-ink">
+              Vekové <span className="italic text-primary">kategórie</span>
             </h2>
             <ul className="mt-5 divide-y divide-[#E4E2DC]">
               {AGE_CATEGORIES.map((category) => {
@@ -100,8 +127,8 @@ export function ClubPage() {
           </div>
 
           <div className="rounded-2xl bg-[#11131C] p-7 text-white sm:p-8">
-            <h2 className="font-display text-2xl font-extrabold uppercase text-white">
-              {CLUB_CONTACT.title}
+            <h2 className="font-display text-2xl font-extrabold text-white">
+              Tréningy a <span className="italic text-[#FCA5A5]">kontakt</span>
             </h2>
             <div className="mt-5 space-y-2.5 text-sm text-white/80 sm:text-base">
               <p className="font-semibold text-white">
