@@ -61,14 +61,14 @@ const ARM_SPRING = {
 
 function getStatusDotColor(phase: RobotPhase): string {
   if (phase === "error") return "#DC2626";
-  if (phase === "placing") return "#16A34A";
+  if (phase === "placing") return "#15803D";
   if (phase === "scanning" || phase === "carrying") return "#C0182E";
   return "#64748B";
 }
 
 function getWristLedColor(phase: RobotPhase, isHoldingCard: boolean): string {
   if (phase === "error") return "#DC2626";
-  if (isHoldingCard) return "#16A34A";
+  if (isHoldingCard) return "#15803D";
   if (phase === "scanning") return "#C0182E";
   return "#94A3B8";
 }
@@ -118,12 +118,12 @@ function getDropChuteColors(
   accent: string,
 ): { stroke: string; fill: string } {
   if (isTargeted) {
-    const color = phase === "error" ? "#DC2626" : "#16A34A";
+    const color = phase === "error" ? "#DC2626" : "#15803D";
     return { stroke: color, fill: color };
   }
   return {
     stroke: accent,
-    fill: count === 4 ? "#16A34A" : accent,
+    fill: count === 4 ? "#15803D" : accent,
   };
 }
 
@@ -265,6 +265,7 @@ export function RoboticArmWorkbench({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E2DC] bg-[#F3F0EA] px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span
+            aria-hidden="true"
             className="inline-block size-2 rounded-full"
             style={{ backgroundColor: statusDotColor }}
           />
@@ -272,7 +273,7 @@ export function RoboticArmWorkbench({
             Dobot Magician
           </span>
           {isAutoRunning ? (
-            <span className="rounded-full bg-[#C0182E] px-2 py-0.5 font-mono-tech text-[11px] font-bold tracking-wider text-white uppercase">
+            <span className="rounded-full bg-[#C0182E] px-2 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase">
               AUTO
             </span>
           ) : null}

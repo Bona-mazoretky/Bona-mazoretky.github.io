@@ -112,7 +112,7 @@ export function ClubPage() {
                 E-mail:{" "}
                 <a
                   href={`mailto:${CLUB_CONTACT.email}`}
-                  className="font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white"
+                  className="rounded-xs font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCA5A5]"
                 >
                   {CLUB_CONTACT.email}
                 </a>
@@ -123,9 +123,10 @@ export function ClubPage() {
                   href={CLUB_CONTACT.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white"
+                  className="rounded-xs font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCA5A5]"
                 >
                   {CLUB_CONTACT.instagramHandle}
+                  <span className="sr-only"> (otvorí sa v novom okne)</span>
                 </a>
               </p>
               <p>
@@ -134,9 +135,10 @@ export function ClubPage() {
                   href={CLUB_CONTACT.webUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white"
+                  className="rounded-xs font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCA5A5]"
                 >
                   {CLUB_CONTACT.webLabel}
+                  <span className="sr-only"> (otvorí sa v novom okne)</span>
                 </a>
               </p>
               <p className="pt-2 text-xs text-white/60">
@@ -159,9 +161,10 @@ export function ClubPage() {
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline"
+                  className="rounded-xs text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {source.label}
+                  <span className="sr-only"> (otvorí sa v novom okne)</span>
                 </a>
               ) : (
                 <span>{source.label}</span>

@@ -126,32 +126,37 @@ export function AchievementsPage() {
                 onChange={(val) => setFilter(String(val) as FilterValue)}
                 variant="segmented"
                 highlightClassName="segmented-highlight-flat"
+                aria-label="Filter umiestnení"
                 className="w-full flex-wrap justify-between rounded-xl border border-[#E4E2DC] bg-[#F3F0EA] p-1 sm:w-fit sm:flex-nowrap"
               >
                 <Tab
                   value="all"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  aria-controls="achievements-panel"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   Všetko ({ACHIEVEMENTS_LIST.length})
                 </Tab>
                 <Tab
                   value="1"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  aria-controls="achievements-panel"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   1. miesto ({MEDAL_COUNTS[1]})
                 </Tab>
                 <Tab
                   value="2"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  aria-controls="achievements-panel"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   2. miesto ({MEDAL_COUNTS[2]})
                 </Tab>
                 <Tab
                   value="3"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
+                  aria-controls="achievements-panel"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-[#525866] sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   3. miesto ({MEDAL_COUNTS[3]})
@@ -160,7 +165,12 @@ export function AchievementsPage() {
             </div>
           </div>
 
-          <div className="mt-5 space-y-4">
+          <div
+            id="achievements-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${filter}`}
+            className="mt-5 space-y-4"
+          >
             {groupedAchievements.map((group) => (
               <div
                 key={group.key}
@@ -212,9 +222,10 @@ export function AchievementsPage() {
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline"
+                  className="rounded-xs text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {source.label}
+                  <span className="sr-only"> (otvorí sa v novom okne)</span>
                 </a>
               ) : (
                 <span>{source.label}</span>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { Drawer } from "@base-ui/react/drawer";
 import { ChevronRight, Menu, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
@@ -23,6 +23,18 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
   const navigate = useNavigate();
 
   const isOpen = open && isMobile;
+
+  function handleSpaNav(e: MouseEvent<HTMLElement>, path: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      setOpen(false);
+      return;
+    }
+    e.preventDefault();
+    setOpen(false);
+    if (path !== location.pathname) {
+      navigate(path);
+    }
+  }
 
   return (
     <div className="md:hidden">
@@ -74,7 +86,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
 
               <Drawer.Content className="mobile-nav-drawer-content px-4 py-5">
                 <nav
-                  aria-label="Mobilná navigácia"
+                  aria-label="Mobilná"
                   className="flex flex-col gap-2.5"
                 >
                   {items.map((item) => {
@@ -82,15 +94,11 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                     return (
                       <LiquidGlassButton
                         key={item.path}
+                        href={item.path}
                         aria-current={isActive ? "page" : undefined}
                         magnetic={false}
                         roundedClass="rounded-2xl"
-                        onClick={() => {
-                          setOpen(false);
-                          if (item.path !== location.pathname) {
-                            navigate(item.path);
-                          }
-                        }}
+                        onClick={(e) => handleSpaNav(e, item.path)}
                         innerClassName="justify-between px-4"
                         className={cn(
                           "min-h-12 w-full text-base font-bold transition-colors active:scale-98 focus-visible:ring-primary focus-visible:ring-offset-paper",

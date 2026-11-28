@@ -132,7 +132,8 @@ export default function LiquidGlassDesktop({
     [handleRipplePointerDown, physicsHandlePointerDown],
   );
 
-  const handleKeyDown = useKeyboardClick(onClick);
+  const { onKeyDown: handleKeyDown, onKeyUp: handleKeyUp } =
+    useKeyboardClick(onClick);
 
   const isPhysicsActive = physics.isHovered || physics.isHolding;
 
@@ -218,6 +219,7 @@ export default function LiquidGlassDesktop({
     ariaLabel,
     onClick: href || onClick ? handleClick : undefined,
     onKeyDown: handleKeyDown,
+    onKeyUp: handleKeyUp,
     className,
     innerClassName,
     roundedClass,

@@ -36,6 +36,7 @@ const STORAGE_KEY = "bona-hra-state-v1";
 interface StatusBannerState {
   text: string;
   showKeyHint?: boolean;
+  quiet?: boolean;
 }
 
 interface PersistedGameState {
@@ -427,7 +428,8 @@ export function GamePage() {
         isAutoRunning ||
         completed ||
         e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
       ) {
         return;
       }
@@ -497,6 +499,9 @@ export function GamePage() {
     setIsBusy(true);
 
     const queue = buildAutoQueue(assignedRef.current, startFromEmpty);
+    setStatusState({
+      text: "Auto-simulácia spustená: robotická ruka triedi kartičky.",
+    });
 
     for (const card of queue) {
       if (runTokenRef.current !== token) return;
@@ -508,6 +513,7 @@ export function GamePage() {
       setRobotPhase("scanning");
       setStatusState({
         text: `[AUTO] Skenujem S2M-${String(card.id).padStart(2, "0")} (${card.label})…`,
+        quiet: true,
       });
 
       await sleep(340);
@@ -521,6 +527,7 @@ export function GamePage() {
       setRobotPhase("placing");
       setStatusState({
         text: `[AUTO] Prenášam S2M-${String(card.id).padStart(2, "0")} → ${categoryObj?.label ?? card.category}`,
+        quiet: true,
       });
 
       await sleep(540);
@@ -750,7 +757,7 @@ export function GamePage() {
                           {progress}/{CARDS_PER_CATEGORY}
                         </span>
                       </div>
-                      <span className="mt-1.5 block min-h-8 text-xs font-bold leading-snug text-[#11131C] sm:mt-2 sm:min-h-9 sm:text-[13px]">
+                      <span className="mt-1.5 block min-h-8 text-xs font-bold leading-snug text-[#11131C] sm:mt-2 sm:min-h-9 sm:text-sm">
                         {category.label}
                       </span>
                     </div>
@@ -762,7 +769,7 @@ export function GamePage() {
                           <span
                             key={id}
                             className={cn(
-                              "font-mono-tech inline-flex h-5 items-center rounded border border-rule px-1.5 text-[11px] font-bold tabular-nums",
+                              "font-mono-tech inline-flex h-5 items-center rounded border border-rule px-1.5 text-xs font-bold tabular-nums",
                               category.chipBgClass,
                             )}
                           >
@@ -789,13 +796,8 @@ export function GamePage() {
                         return (
                           <span
                             key={id}
-                            title={
-                              placedCard
-                                ? `${placedCard.label} (S2M-${String(id).padStart(2, "0")})`
-                                : undefined
-                            }
                             className={cn(
-                              "inline-flex h-6 min-w-0 items-center gap-1 rounded border border-rule px-1.5 text-[11px] font-semibold",
+                              "inline-flex h-6 min-w-0 items-center gap-1 rounded border border-rule px-1.5 text-xs font-semibold",
                               category.chipBgClass,
                             )}
                           >
@@ -818,12 +820,11 @@ export function GamePage() {
           </div>
 
           {/* Warm Light Status Ticker + Telemetry inside Workbench */}
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule bg-paper-warm px-3.5 py-2 text-xs font-medium leading-snug text-[#11131C] sm:min-h-11 sm:px-4 sm:text-sm"
-          >
-            <span>
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule bg-paper-warm px-3.5 py-2 text-xs font-medium leading-snug text-[#11131C] sm:min-h-11 sm:px-4 sm:text-sm">
+            <span
+              role="status"
+              aria-live={statusState.quiet ? "off" : "polite"}
+            >
               {statusState.text}
               {statusState.showKeyHint ? (
                 <>
@@ -881,10 +882,9 @@ export function GamePage() {
                   <InteractiveGlass
                     as="button"
                     type="button"
-                    disabled={isAssigned || isAutoRunning || isBusy}
+                    aria-disabled={isAssigned || isAutoRunning || isBusy}
                     ariaLabel={`Kartička ${card.id}: ${card.label}${isAssigned ? " (zaradená)" : ""}`}
                     aria-pressed={isSelected}
-                    title={card.label}
                     springScale={!isAssigned && !isAutoRunning && !isBusy}
                     magnetic={false}
                     roundedClass="rounded-xl"
@@ -895,14 +895,14 @@ export function GamePage() {
                     )}
                     innerClassName="relative flex h-full flex-col items-center justify-between gap-1 pt-5"
                   >
-                    <span className="font-mono-tech absolute top-0 left-0 inline-flex h-5 min-w-[24px] items-center justify-center rounded bg-[#11131C] px-1 text-[11px] font-bold text-white">
+                    <span className="font-mono-tech absolute top-0 left-0 inline-flex h-5 min-w-[24px] items-center justify-center rounded bg-[#11131C] px-1 text-xs font-bold text-white">
                       {String(card.id).padStart(2, "0")}
                     </span>
 
                     {isAssigned ? (
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 right-0 inline-flex size-5 items-center justify-center rounded-full bg-[#16A34A] text-white"
+                        className="absolute top-0 right-0 inline-flex size-5 items-center justify-center rounded-full bg-[#15803D] text-white"
                       >
                         <Check className="size-3" strokeWidth={3} />
                       </span>
@@ -916,7 +916,7 @@ export function GamePage() {
                       <CardArtwork cardId={card.id} />
                     </div>
 
-                    <span className="w-full truncate text-center text-[11px] font-semibold leading-tight text-[#11131C]">
+                    <span className="w-full truncate text-center text-xs font-semibold leading-tight text-[#11131C]">
                       {card.shortLabel}
                     </span>
                   </InteractiveGlass>
@@ -931,11 +931,11 @@ export function GamePage() {
       {completed ? (
         <StaticGlass
           roundedClass="rounded-2xl"
-          className="mt-5 flex w-full border border-[#16A34A]/40 bg-[#F0FDF4]! p-5 sm:p-6"
+          className="mt-5 flex w-full border border-[#15803D]/40 bg-[#F0FDF4]! p-5 sm:p-6"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#16A34A] text-white">
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#15803D] text-white">
                 <Award className="size-5" aria-hidden="true" />
               </span>
               <div>

@@ -1,3 +1,4 @@
+import { type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { MobileNavDrawer, type NavItem } from "./MobileNavDrawer";
@@ -18,6 +19,16 @@ export function Navbar() {
     ? location.pathname
     : "/";
 
+  function handleSpaNav(e: MouseEvent<HTMLElement>, path: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    if (path !== location.pathname) {
+      navigate(path);
+    }
+  }
+
   return (
     <header className="site-header sticky top-0 z-50 border-b border-rule bg-paper/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-290 items-center justify-between gap-2 px-4 sm:h-18 sm:gap-4 sm:px-6">
@@ -36,7 +47,7 @@ export function Navbar() {
         </Link>
 
         <nav
-          aria-label="Hlavná navigácia"
+          aria-label="Hlavná"
           className="hidden items-center gap-2 md:flex"
         >
           {NAV_ITEMS.map((item) => {
@@ -44,13 +55,10 @@ export function Navbar() {
             return (
               <LiquidGlassButton
                 key={item.path}
+                href={item.path}
                 aria-current={isActive ? "page" : undefined}
                 magneticStrength={0.015}
-                onClick={() => {
-                  if (item.path !== location.pathname) {
-                    navigate(item.path);
-                  }
-                }}
+                onClick={(e) => handleSpaNav(e, item.path)}
                 className={cn(
                   "px-4 py-2 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-primary focus-visible:ring-offset-paper",
                   isActive

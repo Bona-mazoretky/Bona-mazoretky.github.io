@@ -37,19 +37,43 @@ export const TAP_RELEASE_TRANSITION = {
 export function useKeyboardClick(
   onClick?: (e: MouseEvent<HTMLElement>) => void,
 ) {
-  return useCallback(
+  const triggerClick = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
-      if ((e.key === "Enter" || e.key === " ") && onClick) {
-        e.preventDefault();
-        const syntheticMouseEvent = Object.create(e);
-        syntheticMouseEvent.type = "click";
-        syntheticMouseEvent.button = 0;
-        syntheticMouseEvent.buttons = 1;
-        onClick(syntheticMouseEvent as MouseEvent<HTMLElement>);
-      }
+      if (!onClick) return;
+      const syntheticMouseEvent = Object.create(e);
+      syntheticMouseEvent.type = "click";
+      syntheticMouseEvent.button = 0;
+      syntheticMouseEvent.buttons = 1;
+      onClick(syntheticMouseEvent as MouseEvent<HTMLElement>);
     },
     [onClick],
   );
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLElement>) => {
+      if (!onClick) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        triggerClick(e);
+      } else if (e.key === " ") {
+        e.preventDefault();
+      }
+    },
+    [onClick, triggerClick],
+  );
+
+  const onKeyUp = useCallback(
+    (e: KeyboardEvent<HTMLElement>) => {
+      if (!onClick) return;
+      if (e.key === " ") {
+        e.preventDefault();
+        triggerClick(e);
+      }
+    },
+    [onClick, triggerClick],
+  );
+
+  return { onKeyDown, onKeyUp };
 }
 
 export const SEMANTIC_CONTAINERS = new Set(["article"]);
@@ -79,6 +103,7 @@ interface GlassSurfaceOptions {
   ariaLabel?: string;
   onClick?: unknown;
   onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
+  onKeyUp?: (e: KeyboardEvent<HTMLElement>) => void;
   className?: string;
   innerClassName?: string;
   roundedClass?: string;
@@ -109,6 +134,7 @@ function applyInteractiveElementProps(
   rel: string | undefined,
   onClick: unknown,
   onKeyDown: ((e: KeyboardEvent<HTMLElement>) => void) | undefined,
+  onKeyUp: ((e: KeyboardEvent<HTMLElement>) => void) | undefined,
   domProps: LiquidGlassDomProps | undefined,
   isDisabled: boolean,
 ): void {
@@ -143,6 +169,7 @@ function applyInteractiveElementProps(
     tagProps.role = domProps?.role ?? "button";
     tagProps.tabIndex = domProps?.tabIndex ?? 0;
     tagProps.onKeyDown = onKeyDown;
+    tagProps.onKeyUp = onKeyUp;
   }
 }
 
@@ -155,6 +182,7 @@ export function resolveGlassSurfaceProps({
   ariaLabel,
   onClick,
   onKeyDown,
+  onKeyUp,
   className = "",
   innerClassName = "",
   roundedClass = "rounded-full",
@@ -169,11 +197,13 @@ export function resolveGlassSurfaceProps({
       domProps?.["aria-disabled"] === true ||
       domProps?.["aria-disabled"] === "true",
   );
-  const isInteractive =
-    !isDisabled && Boolean(as === "button" || href || onClick);
-  const cursorAndFocusClasses = isInteractive
-    ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-    : "cursor-default";
+  const isFocusableControl = Boolean(as === "button" || href || onClick);
+  const isInteractive = !isDisabled && isFocusableControl;
+  const cursorAndFocusClasses = cn(
+    isInteractive ? "cursor-pointer" : "cursor-default",
+    isFocusableControl &&
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+  );
 
   const baseClasses = cn(
     "group relative isolate inline-flex items-center justify-center bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
@@ -214,6 +244,7 @@ export function resolveGlassSurfaceProps({
     rel,
     onClick,
     onKeyDown,
+    onKeyUp,
     domProps,
     isDisabled,
   );

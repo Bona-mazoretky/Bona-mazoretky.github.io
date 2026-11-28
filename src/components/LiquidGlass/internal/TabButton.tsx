@@ -409,7 +409,7 @@ export const TabButton = memo(function TabButton({
     onMouseLeave: handleMouseLeave,
     onMouseEnter: handleMouseEnter,
     className: cn(
-      "relative z-10 transition-colors duration-200 select-none focus-visible:outline-none",
+      "relative z-10 transition-colors duration-200 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       resolveTabTouchClass(isDraggable, showHighlight),
       className,
       resolvedLabelClass,

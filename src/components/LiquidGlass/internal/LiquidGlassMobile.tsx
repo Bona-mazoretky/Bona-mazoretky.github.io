@@ -166,7 +166,8 @@ export default function LiquidGlassMobile(
     onPointerDown: handlePointerDown,
   } = useRipple(rendersRipple);
 
-  const handleKeyDown = useKeyboardClick(onClick);
+  const { onKeyDown: handleKeyDown, onKeyUp: handleKeyUp } =
+    useKeyboardClick(onClick);
 
   const tagStyle = useMemo<MotionStyle>(() => {
     return {
@@ -211,6 +212,7 @@ export default function LiquidGlassMobile(
     ariaLabel,
     onClick,
     onKeyDown: handleKeyDown,
+    onKeyUp: handleKeyUp,
     className,
     innerClassName,
     roundedClass,
