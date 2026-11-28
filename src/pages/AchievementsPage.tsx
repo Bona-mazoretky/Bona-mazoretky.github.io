@@ -67,18 +67,18 @@ export function AchievementsPage() {
       {/* Championship Header */}
       <section className="relative overflow-hidden border-b border-rule bg-paper-warm">
         <ThreadsBackground />
-        <div className="relative z-10 mx-auto max-w-[1160px] px-4 py-10 sm:px-6 sm:py-14">
-          <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-ink sm:text-5xl">
+        <div className="relative z-10 mx-auto max-w-290 px-4 py-10 sm:px-6 sm:py-14">
+          <h1 className="font-display text-4xl font-extrabold leading-1.03 tracking-tighter-display text-ink sm:text-5xl">
             {ACHIEVEMENTS_HERO.title.replace(/ BONA$/, "")}{" "}
             <span className="italic text-primary">BONA</span>
           </h1>
-          <p className="mt-4 max-w-[54ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+          <p className="mt-4 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
             {ACHIEVEMENTS_HERO.description}
           </p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-290 px-4 py-12 sm:px-6 sm:py-16">
         {/* Highlight Strip — Chamfered Editorial Championship Cards (jjettas-inspired) */}
         <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {HIGHLIGHT_TITLES.map((item, idx) => {
@@ -93,7 +93,7 @@ export function AchievementsPage() {
                 className="relative flex flex-col justify-between bg-blush p-6 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,0_100%)]"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <h2 className="font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
+                  <h2 className="font-display text-2xl font-extrabold leading-1.1 tracking-snug text-ink">
                     {leading ? (
                       <>
                         <span>{leading} </span>
@@ -109,7 +109,7 @@ export function AchievementsPage() {
                 </div>
 
                 <div className="mt-6 border-t border-primary/15 pt-3">
-                  <p className="font-mono-tech text-xs font-bold uppercase tracking-[0.04em] text-oxblood">
+                  <p className="font-mono-tech text-xs font-bold uppercase tracking-eyebrow text-oxblood">
                     {item.subtitle}
                   </p>
                 </div>
@@ -121,7 +121,7 @@ export function AchievementsPage() {
         {/* Results Ledger with Segmented Filter */}
         <section className="mt-14">
           <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end">
-            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-3xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
               Zoznam <span className="italic text-primary">úspechov</span>
             </h2>
 
@@ -138,7 +138,7 @@ export function AchievementsPage() {
                 <Tab
                   value="all"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   Všetko ({ACHIEVEMENTS_LIST.length})
@@ -146,7 +146,7 @@ export function AchievementsPage() {
                 <Tab
                   value="1"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   1. miesto ({MEDAL_COUNTS[1]})
@@ -154,7 +154,7 @@ export function AchievementsPage() {
                 <Tab
                   value="2"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   2. miesto ({MEDAL_COUNTS[2]})
@@ -162,7 +162,7 @@ export function AchievementsPage() {
                 <Tab
                   value="3"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
                   activeClassName="text-white"
                 >
                   3. miesto ({MEDAL_COUNTS[3]})
@@ -187,9 +187,9 @@ export function AchievementsPage() {
             {groupedAchievements.map((group) => (
               <div
                 key={group.key}
-                className="grid grid-cols-1 gap-3 py-5 md:grid-cols-[100px_1fr] md:gap-6"
+                className="grid grid-cols-1 gap-3 py-5 md:grid-cols-timeline md:gap-6"
               >
-                <div className="font-mono-tech text-lg font-bold tracking-[-0.02em] text-primary sm:text-xl">
+                <div className="font-mono-tech text-lg font-bold tracking-snug text-primary sm:text-xl">
                   {group.year}
                 </div>
 
@@ -227,7 +227,7 @@ export function AchievementsPage() {
           </motion.div>
         </section>
 
-        <p className="mt-8 text-xs leading-relaxed text-[#4B5563]">
+        <p className="mt-8 text-xs leading-relaxed text-slate-subtle">
           <span>Zdroje: </span>
           {ACHIEVEMENTS_SOURCE_ITEMS.map((source, index) => (
             <Fragment key={source.label}>
@@ -237,7 +237,7 @@ export function AchievementsPage() {
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xs text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="rounded-xs text-slate-subtle underline-offset-2 hover:text-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {source.label}
                   <span className="sr-only"> (otvorí sa v novom okne)</span>

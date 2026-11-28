@@ -16,13 +16,13 @@ export function ClubPage() {
       {/* Editorial Hero */}
       <section className="relative overflow-hidden border-b border-rule bg-paper-warm">
         <ThreadsBackground />
-        <div className="relative z-10 mx-auto grid max-w-[1160px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+        <div className="relative z-10 mx-auto grid max-w-290 grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-club-hero lg:gap-12">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-ink sm:text-5xl">
+            <h1 className="font-display text-4xl font-extrabold leading-1.03 tracking-tighter-display text-ink sm:text-5xl">
               {CLUB_HERO.title.replace(/ BONA$/, "")}{" "}
               <span className="italic text-primary">BONA</span>
             </h1>
-            <p className="mt-5 max-w-[54ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+            <p className="mt-5 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
               {CLUB_HERO.description}
             </p>
           </div>
@@ -31,18 +31,18 @@ export function ClubPage() {
             <img
               src="/images/club-parade.jpg"
               alt="Mažoretky BONA pri vystúpení v meste"
-              className="aspect-[16/10] w-full object-cover"
+              className="aspect-16/10 w-full object-cover"
             />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1160px] space-y-14 px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-290 space-y-14 px-4 py-12 sm:px-6 sm:py-16">
         {/* Leader — Editorial Architectural Split */}
         <section className="border-t-2 border-ink pt-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <div className="md:col-span-5">
-              <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-3xl">
+              <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
                 {CLUB_LEADER.sectionTitle}
               </h2>
               <p className="font-display mt-3 text-xl font-extrabold italic text-ink">
@@ -53,7 +53,7 @@ export function ClubPage() {
               </p>
             </div>
             <div className="md:col-span-7 md:pt-1">
-              <p className="max-w-[65ch] text-base leading-relaxed text-ink/85">
+              <p className="max-w-65ch text-base leading-relaxed text-ink/85">
                 {CLUB_LEADER.bio}
               </p>
             </div>
@@ -63,7 +63,7 @@ export function ClubPage() {
         {/* Coaches — Tinted Blush Editorial Cards (awwwards-inspired) */}
         <section>
           <div className="flex items-baseline justify-between border-b-2 border-ink pb-3">
-            <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-ink sm:text-3xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
               Trénerky <span className="italic text-primary">BONA</span>
             </h2>
             <span className="font-mono-tech text-xs font-bold text-ink-muted">
@@ -79,7 +79,7 @@ export function ClubPage() {
                 roundedClass="rounded-2xl"
                 springScale
                 magnetic={false}
-                className="w-full !bg-blush p-5"
+                className="w-full bg-blush! p-5"
                 innerClassName="flex h-full flex-col justify-between gap-6"
               >
                 <div className="flex items-center justify-between">
@@ -104,11 +104,11 @@ export function ClubPage() {
 
         {/* Categories & Contact — High-contrast Editorial Pair */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#E4E2DC] bg-white p-7 sm:p-8">
+          <div className="rounded-2xl border border-sand-border bg-white p-7 sm:p-8">
             <h2 className="font-display text-2xl font-extrabold text-ink">
               Vekové <span className="italic text-primary">kategórie</span>
             </h2>
-            <ul className="mt-5 divide-y divide-[#E4E2DC]">
+            <ul className="mt-5 divide-y divide-sand-border">
               {AGE_CATEGORIES.map((category) => {
                 const [name, age] = category.label.split(" – ");
                 return (
@@ -116,8 +116,8 @@ export function ClubPage() {
                     key={category.id}
                     className="flex items-center justify-between py-3 text-sm sm:text-base"
                   >
-                    <span className="font-bold text-[#11131C]">{name}</span>
-                    <span className="font-mono-tech text-xs font-bold text-[#525866] sm:text-sm">
+                    <span className="font-bold text-navy">{name}</span>
+                    <span className="font-mono-tech text-xs font-bold text-slate-muted sm:text-sm">
                       {age}
                     </span>
                   </li>
@@ -126,9 +126,9 @@ export function ClubPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl bg-[#11131C] p-7 text-white sm:p-8">
+          <div className="rounded-2xl bg-navy p-7 text-white sm:p-8">
             <h2 className="font-display text-2xl font-extrabold text-white">
-              Tréningy a <span className="italic text-[#FCA5A5]">kontakt</span>
+              Tréningy a <span className="italic text-coral-soft">kontakt</span>
             </h2>
             <div className="mt-5 space-y-2.5 text-sm text-white/80 sm:text-base">
               <p className="font-semibold text-white">
@@ -139,7 +139,7 @@ export function ClubPage() {
                 E-mail:{" "}
                 <a
                   href={`mailto:${CLUB_CONTACT.email}`}
-                  className="rounded-xs font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCA5A5]"
+                  className="rounded-xs font-semibold text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
                 >
                   {CLUB_CONTACT.email}
                 </a>
@@ -150,7 +150,7 @@ export function ClubPage() {
                   href={CLUB_CONTACT.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xs font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCA5A5]"
+                  className="rounded-xs font-semibold text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
                 >
                   {CLUB_CONTACT.instagramHandle}
                   <span className="sr-only"> (otvorí sa v novom okne)</span>
@@ -162,7 +162,7 @@ export function ClubPage() {
                   href={CLUB_CONTACT.webUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xs font-semibold text-[#FCA5A5] underline decoration-[#FCA5A5]/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCA5A5]"
+                  className="rounded-xs font-semibold text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
                 >
                   {CLUB_CONTACT.webLabel}
                   <span className="sr-only"> (otvorí sa v novom okne)</span>
@@ -178,7 +178,7 @@ export function ClubPage() {
           </div>
         </section>
 
-        <p className="text-xs leading-relaxed text-[#4B5563]">
+        <p className="text-xs leading-relaxed text-slate-subtle">
           <span>Zdroje: </span>
           {CLUB_SOURCE_ITEMS.map((source, index) => (
             <Fragment key={source.label}>
@@ -188,7 +188,7 @@ export function ClubPage() {
                   href={source.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xs text-[#4B5563] underline-offset-2 hover:text-[#11131C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="rounded-xs text-slate-subtle underline-offset-2 hover:text-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {source.label}
                   <span className="sr-only"> (otvorí sa v novom okne)</span>

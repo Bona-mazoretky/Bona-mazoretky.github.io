@@ -17,8 +17,26 @@
   --color-ink: #141218;
   --color-ink-muted: #524d59;
   --color-rule: #e4ded7;
+  --color-navy: #11131c;
+  --color-navy-border: #232738;
+  --color-canvas: #fafaf8;
+  --color-canvas-muted: #f8f7f4;
+  --color-sand: #f3f0ea;
+  --color-sand-border: #e4e2dc;
+  --color-slate-muted: #525866;
+  --color-slate-subtle: #4b5563;
+  --color-coral-soft: #fca5a5;
+  --color-sun: #fde047;
+  --color-emerald-deep: #15803d;
+  --color-rose-tint: #fef2f2;
+  --color-rose-hover: #fee2e2;
   --color-dispersion-cyan: rgba(14, 165, 233, 0.14);
   --color-dispersion-amber: rgba(245, 158, 11, 0.12);
+  --tracking-snug: -0.02em;
+  --tracking-tighter-display: -0.03em;
+  --tracking-eyebrow: 0.04em;
+  --text-micro: 0.6875rem;
+  --shadow-primary-glow: 0 4px 12px rgba(192, 24, 46, 0.24);
 }
 
 :root {
@@ -229,5 +247,45 @@ p {
   :where(a, button, [role="button"], [role="tab"]):focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px !important;
+  }
+}
+
+@utility max-w-40ch {
+  max-width: 40ch;
+}
+@utility max-w-46ch {
+  max-width: 46ch;
+}
+@utility max-w-48ch {
+  max-width: 48ch;
+}
+@utility max-w-54ch {
+  max-width: 54ch;
+}
+@utility max-w-60ch {
+  max-width: 60ch;
+}
+@utility max-w-65ch {
+  max-width: 65ch;
+}
+
+@utility grid-cols-timeline {
+  grid-template-columns: 100px 1fr;
+}
+@utility grid-cols-club-hero {
+  grid-template-columns: 1.05fr 0.95fr;
+}
+@utility grid-cols-game-split {
+  grid-template-columns: 1.28fr 0.72fr;
+}
+@utility grid-cols-home-hero {
+  grid-template-columns: 1.05fr 1.15fr;
+}
+
+@utility stretched-link {
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
   }
 }

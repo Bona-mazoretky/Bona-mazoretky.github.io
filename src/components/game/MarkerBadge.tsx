@@ -16,7 +16,12 @@ export const MarkerBadge = memo(function MarkerBadge({
   // Encode cardId into a visually distinct 3x3 inner bit pattern inside a solid fiducial border.
   const bits = Array.from({ length: 9 }, (_, i) => {
     const hash = ((cardId * 29 + i * 17 + 7) % 11) > 4;
-    return i === 4 ? true : hash;
+    return {
+      id: `${cardId}-r${Math.floor(i / 3)}-c${i % 3}`,
+      filled: i === 4 ? true : hash,
+      row: Math.floor(i / 3),
+      col: i % 3,
+    };
   });
 
   return (
@@ -35,15 +40,13 @@ export const MarkerBadge = memo(function MarkerBadge({
         stroke="#11131C"
         strokeWidth="1.5"
       />
-      {bits.map((filled, idx) => {
-        if (!filled) return null;
-        const row = Math.floor(idx / 3);
-        const col = idx % 3;
+      {bits.map((bit) => {
+        if (!bit.filled) return null;
         return (
           <rect
-            key={idx}
-            x={3 + col * 4}
-            y={3 + row * 4}
+            key={bit.id}
+            x={3 + bit.col * 4}
+            y={3 + bit.row * 4}
             width="3.2"
             height="3.2"
             rx="0.4"

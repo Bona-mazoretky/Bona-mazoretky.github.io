@@ -20,7 +20,7 @@ export function RootLayout() {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#FAFAF8] text-[#11131C]">
+    <div className="flex min-h-dvh flex-col bg-canvas text-navy">
       <a href="#main-content" className="skip-link">
         Preskočiť na hlavný obsah
       </a>

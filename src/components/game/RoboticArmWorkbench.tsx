@@ -260,34 +260,34 @@ export function RoboticArmWorkbench({
   const statusDotColor = getStatusDotColor(phase);
 
   return (
-    <div className="bg-white text-[#11131C]">
+    <div className="bg-white text-navy">
       {/* Warm Editorial Instrument Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E2DC] bg-[#F3F0EA] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-block size-2 rounded-full"
             style={{ backgroundColor: statusDotColor }}
           />
-          <span className="font-mono-tech text-xs font-bold tracking-wider text-[#11131C] uppercase">
+          <span className="font-mono-tech text-xs font-bold tracking-wider text-navy uppercase">
             Robotická ruka
           </span>
           {isAutoRunning ? (
-            <span className="rounded-full bg-[#C0182E] px-2 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase">
+            <span className="rounded-full bg-primary px-2 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase">
               AUTO
             </span>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 font-mono-tech text-xs text-[#525866] sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 font-mono-tech text-xs text-slate-muted sm:gap-3">
           <span>
-            <strong className="text-[#11131C]">{PHASE_LABEL[phase]}</strong>
+            <strong className="text-navy">{PHASE_LABEL[phase]}</strong>
           </span>
-          <span className="rounded bg-white px-1.5 py-0.5 font-bold text-[#C0182E] ring-1 ring-[#E4E2DC]">
+          <span className="rounded bg-white px-1.5 py-0.5 font-bold text-primary ring-1 ring-sand-border">
             {markerCode}
           </span>
           {activeCardLabel ? (
-            <span className="font-sans text-xs font-bold text-[#11131C]">
+            <span className="font-sans text-xs font-bold text-navy">
               {activeCardLabel}
             </span>
           ) : null}
@@ -295,7 +295,7 @@ export function RoboticArmWorkbench({
       </div>
 
       {/* Light Studio Drafting Mat & Kinematic Dobot Arm */}
-      <div className="relative w-full bg-[#F8F7F4] px-2 pt-2 pb-1">
+      <div className="relative w-full bg-canvas-muted px-2 pt-2 pb-1">
         <svg
           viewBox="0 0 760 250"
           className="h-auto w-full select-none"

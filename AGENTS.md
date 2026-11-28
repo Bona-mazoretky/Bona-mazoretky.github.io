@@ -11,4 +11,4 @@
 - **Class merging**: use `cn()` from `src/utils/cn.ts` for conditional Tailwind classes.
 
 ## Verification
-- After code changes, run `npm run typecheck && npm run lint && npm run test && npm run build` and confirm all pass before reporting done.
+- After code changes, run `npm run typecheck && npm run lint && npm run test && npm run build` and confirm all pass with **0 errors and 0 warnings** before reporting done (lint warnings are also important and must be resolved).

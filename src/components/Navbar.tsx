@@ -41,7 +41,7 @@ export function Navbar() {
             alt=""
             className="size-7 rounded-full border border-rule bg-white object-contain p-0.5 sm:size-8"
           />
-          <span className="font-display inline-flex items-baseline gap-1 text-lg font-extrabold tracking-[-0.025em] sm:text-xl">
+          <span className="font-display inline-flex items-baseline gap-1 text-lg font-extrabold tracking-tight sm:text-xl">
             <span>Mažoretky</span>
             <span className="italic text-primary">BONA</span>
           </span>

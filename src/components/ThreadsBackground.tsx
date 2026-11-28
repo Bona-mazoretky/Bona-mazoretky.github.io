@@ -201,7 +201,7 @@ export function ThreadsBackground({ className }: Readonly<ThreadsBackgroundProps
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={className ?? "pointer-events-none absolute inset-0 h-full w-full"}
+      className={className ?? "pointer-events-none absolute inset-0 size-full"}
     />
   );
 }
