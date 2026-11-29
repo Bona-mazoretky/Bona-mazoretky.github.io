@@ -262,32 +262,32 @@ export function RoboticArmWorkbench({
   return (
     <div className="bg-white text-navy">
       {/* Warm Editorial Instrument Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-4 py-2.5">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-3 py-2 sm:px-4 sm:py-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <span
             aria-hidden="true"
-            className="inline-block size-2 rounded-full"
+            className="inline-block size-2 shrink-0 rounded-full"
             style={{ backgroundColor: statusDotColor }}
           />
-          <span className="font-mono-tech text-xs font-bold tracking-wider text-navy uppercase">
+          <span className="whitespace-nowrap font-mono-tech text-xs font-bold tracking-wider text-navy uppercase">
             Robotická ruka
           </span>
           {isAutoRunning ? (
-            <span className="rounded-full bg-primary px-2 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase">
+            <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase sm:px-2">
               AUTO
             </span>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 font-mono-tech text-xs text-slate-muted sm:gap-3">
-          <span>
+        <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1.5 font-mono-tech text-xs text-slate-muted sm:gap-3">
+          <span className="shrink-0 whitespace-nowrap">
             <strong className="text-navy">{PHASE_LABEL[phase]}</strong>
           </span>
-          <span className="rounded bg-white px-1.5 py-0.5 font-bold text-primary ring-1 ring-sand-border">
+          <span className="shrink-0 whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-bold text-primary ring-1 ring-sand-border">
             {markerCode}
           </span>
           {activeCardLabel ? (
-            <span className="font-sans text-xs font-bold text-navy">
+            <span className="hidden min-w-0 truncate font-sans text-xs font-bold text-navy min-[380px]:inline">
               {activeCardLabel}
             </span>
           ) : null}
