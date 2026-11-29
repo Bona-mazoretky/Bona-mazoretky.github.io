@@ -230,11 +230,10 @@ export function resolveGlassSurfaceProps({
     className,
   );
 
-  const resolvedStyle = tint
-    ? ({ ...tagStyle, "--lg-tint": tint } as MotionStyle & {
-        "--lg-tint": string;
-      })
-    : tagStyle;
+  const resolvedStyle = {
+    ...tagStyle,
+    "--lg-tint": tint ?? "initial",
+  } as MotionStyle & { "--lg-tint": string };
 
   const resolvedAs: GlassTagType = href ? "a" : as;
   const isInline =

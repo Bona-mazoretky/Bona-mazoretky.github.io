@@ -33,9 +33,10 @@ export function StaticGlass({
     surfaceClasses = "lg-glass-tinted-surface";
   }
 
-  const resolvedStyle = tint
-    ? ({ ...style, "--lg-tint": tint } as CSSProperties)
-    : style;
+  const resolvedStyle = {
+    ...style,
+    "--lg-tint": tint ?? "initial",
+  } as CSSProperties & { "--lg-tint": string };
 
   return (
     <Tag
