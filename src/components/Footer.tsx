@@ -1,4 +1,8 @@
+import { ArrowUp } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import { Link, useLocation } from "react-router";
+import { LiquidGlassButton } from "./LiquidGlass/Button";
+import { CLUB_CONTACT } from "../data/club";
 import { cn } from "../utils/cn";
 import { preloadRoute } from "../utils/routePreload";
 
@@ -14,12 +18,21 @@ const FOCUS_RING =
 
 export function Footer() {
   const { pathname } = useLocation();
+  const shouldReduceMotion = useReducedMotion();
+
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+    });
+  }
 
   return (
     <footer className="border-t border-navy-border bg-navy text-white/85">
       <div className="mx-auto max-w-290 px-4 py-10 sm:px-6 sm:py-12">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-12 sm:gap-8">
-          <div className="sm:col-span-6">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* Brand */}
+          <div className="sm:col-span-2 lg:col-span-4">
             <Link
               to="/"
               onPointerEnter={() => preloadRoute("/")}
@@ -47,64 +60,114 @@ export function Footer() {
               </span>
             </Link>
 
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65">
-              Mažoretkový súbor z Považskej Bystrice. Prehľad činnosti klubu,
-              súťažných úspechov a interaktívna triediaca hra.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
+              Mažoretkový súbor z Považskej Bystrice. Od roku 1999 reprezentujeme
+              mesto na majstrovstvách Slovenska, Európy aj sveta.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:col-span-6 sm:justify-items-end">
-            <nav aria-label="Pätička">
-              <h2 className="text-sm font-semibold text-white">Stránky</h2>
-              <ul className="mt-2.5 space-y-0.5 sm:mt-3 sm:space-y-1.5">
-                {FOOTER_NAV.map((item) => {
-                  const isActive = pathname === item.path;
-                  return (
-                    <li key={item.path}>
-                      <Link
-                        to={item.path}
-                        aria-current={isActive ? "page" : undefined}
-                        onPointerEnter={() => preloadRoute(item.path)}
-                        onPointerDown={() => preloadRoute(item.path)}
-                        onFocus={() => preloadRoute(item.path)}
-                        className={cn(
-                          "inline-flex min-h-11 items-center rounded text-sm underline-offset-4 transition-colors hover:text-white hover:underline sm:min-h-0 sm:py-0.5",
-                          isActive
-                            ? "font-medium text-white"
-                            : "text-white/75",
-                          FOCUS_RING,
-                        )}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+          {/* Navigation */}
+          <nav aria-label="Pätička" className="lg:col-span-2">
+            <h2 className="text-sm font-semibold text-white">Stránky</h2>
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 sm:block sm:space-y-1.5">
+              {FOOTER_NAV.map((item) => {
+                const isActive = pathname === item.path;
+                return (
+                  <li key={item.path}>
+                    <Link
+                      to={item.path}
+                      aria-current={isActive ? "page" : undefined}
+                      onPointerEnter={() => preloadRoute(item.path)}
+                      onPointerDown={() => preloadRoute(item.path)}
+                      onFocus={() => preloadRoute(item.path)}
+                      className={cn(
+                        "inline-flex min-h-11 items-center rounded text-sm underline-offset-4 transition-colors hover:text-white hover:underline sm:min-h-0 sm:py-0.5",
+                        isActive
+                          ? "font-medium text-white"
+                          : "text-white/75",
+                        FOCUS_RING,
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-            <div>
-              <h2 className="text-sm font-semibold text-white">O projekte</h2>
-              <div className="mt-3 space-y-2 text-sm text-white/60">
-                <p>Považská Bystrica</p>
-                <p>Projekt z predmetu Manažérske hry a simulácie</p>
-                <p>
-                  <Link
-                    to="/o-klube"
-                    onPointerEnter={() => preloadRoute("/o-klube")}
-                    onPointerDown={() => preloadRoute("/o-klube")}
-                    onFocus={() => preloadRoute("/o-klube")}
-                    className={cn(
-                      "inline-flex min-h-11 items-center rounded text-coral-soft underline-offset-4 transition-colors hover:text-white hover:underline sm:min-h-0 sm:py-0.5",
-                      FOCUS_RING,
-                    )}
-                  >
-                    Tréningy a kontakt →
-                  </Link>
-                </p>
-              </div>
+          {/* Contact & Location */}
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-semibold text-white">Kontakt</h2>
+            <div className="mt-3 space-y-1.5 text-sm text-white/65">
+              <p className="text-white/85">{CLUB_CONTACT.organization}</p>
+              <p>{CLUB_CONTACT.address}</p>
+              <p className="pt-1">
+                <a
+                  href={`mailto:${CLUB_CONTACT.email}`}
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded text-coral-soft underline-offset-4 transition-colors hover:text-white hover:underline sm:min-h-0 sm:py-0.5",
+                    FOCUS_RING,
+                  )}
+                >
+                  {CLUB_CONTACT.email}
+                </a>
+              </p>
+              <p>
+                <a
+                  href={CLUB_CONTACT.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline sm:min-h-0 sm:py-0.5",
+                    FOCUS_RING,
+                  )}
+                >
+                  Instagram {CLUB_CONTACT.instagramHandle}
+                  <span className="sr-only"> (otvorí sa v novom okne)</span>
+                </a>
+              </p>
             </div>
           </div>
+
+          {/* Project */}
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-semibold text-white">O projekte</h2>
+            <div className="mt-3 space-y-2 text-sm text-white/65">
+              <p>Projekt z predmetu Manažérske hry a simulácie</p>
+              <p className="text-white/70">
+                Simulácia triedenia 16 kartičiek Scene2Model s robotickou rukou.
+              </p>
+              <p className="pt-1">
+                <Link
+                  to="/hra"
+                  onPointerEnter={() => preloadRoute("/hra")}
+                  onPointerDown={() => preloadRoute("/hra")}
+                  onFocus={() => preloadRoute("/hra")}
+                  className={cn(
+                    "inline-flex min-h-11 items-center rounded text-coral-soft underline-offset-4 transition-colors hover:text-white hover:underline sm:min-h-0 sm:py-0.5",
+                    FOCUS_RING,
+                  )}
+                >
+                  Spustiť simuláciu →
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Grounded Bottom Bar */}
+        <div className="mt-8 flex items-center justify-between gap-4 border-t border-navy-border pt-6 text-xs text-white/70">
+          <p>Mažoretky BONA · Považská Bystrica · Od roku 1999</p>
+          <LiquidGlassButton
+            variant="filled"
+            tint="var(--color-navy-border)"
+            ariaLabel="Späť hore"
+            onClick={scrollToTop}
+            className="size-11 shrink-0 focus-visible:ring-coral-soft focus-visible:ring-offset-navy"
+          >
+            <ArrowUp className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </LiquidGlassButton>
         </div>
       </div>
     </footer>
