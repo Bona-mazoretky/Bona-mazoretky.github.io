@@ -36,6 +36,7 @@
   --tracking-tighter-display: -0.03em;
   --tracking-eyebrow: 0.04em;
   --text-micro: 0.6875rem;
+  --text-nano: 0.625rem;
   --shadow-primary-glow: 0 4px 12px rgba(192, 24, 46, 0.24);
 }
 
