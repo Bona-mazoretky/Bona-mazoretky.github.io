@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { Medal, Trophy } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { StaticGlass } from "../components/LiquidGlass/StaticGlass";
 import { Tabs, Tab } from "../components/LiquidGlass/Tabs";
 import { ThreadsBackground } from "../components/ThreadsBackground";
 import { EASE } from "../utils/springConfig";
@@ -16,9 +17,9 @@ import {
 type FilterValue = "all" | "1" | "2" | "3";
 
 const MEDAL_TEXT: Record<PlacementRank, string> = {
-  1: "text-[#B45309]",
-  2: "text-[#475569]",
-  3: "text-[#C2410C]",
+  1: "text-medal-gold",
+  2: "text-medal-silver",
+  3: "text-medal-bronze",
 };
 
 const MEDAL_COUNTS: Record<PlacementRank, number> = {
@@ -69,8 +70,15 @@ export function AchievementsPage() {
         <ThreadsBackground />
         <div className="relative z-10 mx-auto max-w-290 px-4 py-10 sm:px-6 sm:py-14">
           <h1 className="font-display text-4xl font-extrabold leading-1.03 tracking-tighter-display text-ink sm:text-5xl">
-            {ACHIEVEMENTS_HERO.title.replace(/ BONA$/, "")}{" "}
-            <span className="italic text-primary">BONA</span>
+            {ACHIEVEMENTS_HERO.title.slice(
+              0,
+              ACHIEVEMENTS_HERO.title.lastIndexOf(" "),
+            )}{" "}
+            <span className="italic text-primary">
+              {ACHIEVEMENTS_HERO.title.slice(
+                ACHIEVEMENTS_HERO.title.lastIndexOf(" ") + 1,
+              )}
+            </span>
           </h1>
           <p className="mt-4 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
             {ACHIEVEMENTS_HERO.description}
@@ -79,41 +87,38 @@ export function AchievementsPage() {
       </section>
 
       <div className="mx-auto max-w-290 px-4 py-12 sm:px-6 sm:py-16">
-        {/* Highlight Strip — Chamfered Editorial Championship Cards (jjettas-inspired) */}
+        {/* Highlight Strip */}
         <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {HIGHLIGHT_TITLES.map((item, idx) => {
+          {HIGHLIGHT_TITLES.map((item) => {
             const lastSpace = item.title.lastIndexOf(" ");
             const leading = lastSpace >= 0 ? item.title.slice(0, lastSpace) : "";
             const trailing =
               lastSpace >= 0 ? item.title.slice(lastSpace + 1) : item.title;
 
             return (
-              <article
+              <StaticGlass
                 key={item.id}
-                className="relative flex flex-col justify-between bg-blush p-6 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,0_100%)]"
+                roundedClass="rounded-2xl"
+                className="w-full bg-blush! p-6"
+                innerClassName="flex h-full flex-col justify-between"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="font-display text-2xl font-extrabold leading-1.1 tracking-snug text-ink">
-                    {leading ? (
-                      <>
-                        <span>{leading} </span>
-                        <span className="italic text-primary">{trailing}</span>
-                      </>
-                    ) : (
+                <h2 className="font-display text-2xl font-extrabold leading-1.1 tracking-snug text-ink">
+                  {leading ? (
+                    <>
+                      <span>{leading} </span>
                       <span className="italic text-primary">{trailing}</span>
-                    )}
-                  </h2>
-                  <span className="font-mono-tech shrink-0 text-xs font-bold text-primary">
-                    [{String(idx + 1).padStart(2, "0")}]
-                  </span>
-                </div>
+                    </>
+                  ) : (
+                    <span className="italic text-primary">{trailing}</span>
+                  )}
+                </h2>
 
                 <div className="mt-6 border-t border-primary/15 pt-3">
-                  <p className="font-mono-tech text-xs font-bold uppercase tracking-eyebrow text-oxblood">
+                  <p className="text-xs font-semibold text-oxblood">
                     {item.subtitle}
                   </p>
                 </div>
-              </article>
+              </StaticGlass>
             );
           })}
         </section>
@@ -133,12 +138,12 @@ export function AchievementsPage() {
                 variant="segmented"
                 highlightClassName="segmented-highlight-flat"
                 aria-label="Filter umiestnení"
-                className="w-full flex-wrap justify-between rounded-xl border border-rule bg-paper-warm p-1 sm:w-fit sm:flex-nowrap"
+                className="grid w-full grid-cols-2 gap-1 rounded-xl border border-rule bg-paper-warm p-1 sm:inline-flex sm:w-fit sm:flex-nowrap"
               >
                 <Tab
                   value="all"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
                   activeClassName="text-white"
                 >
                   Všetko ({ACHIEVEMENTS_LIST.length})
@@ -146,7 +151,7 @@ export function AchievementsPage() {
                 <Tab
                   value="1"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
                   activeClassName="text-white"
                 >
                   1. miesto ({MEDAL_COUNTS[1]})
@@ -154,7 +159,7 @@ export function AchievementsPage() {
                 <Tab
                   value="2"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
                   activeClassName="text-white"
                 >
                   2. miesto ({MEDAL_COUNTS[2]})
@@ -162,7 +167,7 @@ export function AchievementsPage() {
                 <Tab
                   value="3"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:flex-initial sm:px-3"
+                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
                   activeClassName="text-white"
                 >
                   3. miesto ({MEDAL_COUNTS[3]})
@@ -189,7 +194,7 @@ export function AchievementsPage() {
                 key={group.key}
                 className="grid grid-cols-1 gap-3 py-5 md:grid-cols-timeline md:gap-6"
               >
-                <div className="font-mono-tech text-lg font-bold tracking-snug text-primary sm:text-xl">
+                <div className="font-display text-lg font-extrabold tracking-snug tabular-nums text-primary sm:text-xl">
                   {group.year}
                 </div>
 
@@ -209,7 +214,7 @@ export function AchievementsPage() {
                         </span>
 
                         <span
-                          className={`font-mono-tech inline-flex shrink-0 items-center gap-2 text-xs font-bold tabular-nums sm:w-28 sm:justify-start ${MEDAL_TEXT[item.place]}`}
+                          className={`inline-flex shrink-0 items-center gap-2 text-xs font-bold tabular-nums sm:w-28 sm:justify-start ${MEDAL_TEXT[item.place]}`}
                         >
                           {item.place === 1 ? (
                             <Trophy className="size-3.5 shrink-0" aria-hidden="true" />

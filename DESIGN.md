@@ -3,18 +3,25 @@ name: Mažoretky BONA
 description: Crisp club showcase and interactive sorting game for Mažoretky BONA Považská Bystrica
 colors:
   primary: "#C0182E"
-  primary-hover: "#A11225"
-  ink: "#181A27"
-  ink-muted: "#525866"
+  primary-hover: "#9E1023"
+  oxblood: "#3A0314"
+  ink: "#141218"
+  ink-muted: "#524D59"
+  navy: "#11131C"
   surface: "#FFFFFF"
-  surface-blush: "#FDF2F4"
-  border-subtle: "#E5E7EB"
+  paper: "#FAF9F6"
+  paper-warm: "#F4EFE9"
+  canvas: "#FAFAF8"
+  surface-blush: "#FFF0F2"
+  border-subtle: "#E4DED7"
   gold-tint: "#FEF3C7"
   gold-ink: "#92400E"
   silver-tint: "#F1F5F9"
   silver-ink: "#475569"
   bronze-tint: "#FFEDD5"
   bronze-ink: "#9A3412"
+  emerald-deep: "#15803D"
+  status-error: "#DC2626"
   cat-costume: "#FCE7F3"
   cat-gymnastics: "#E0F2FE"
   cat-equipment: "#FEF3C7"
@@ -177,9 +184,9 @@ Flat-by-default tonal layering with crisp `1px` hairline borders (`#E5E7EB`) and
 
 ## Components
 
-### Navigation (`DraggableTabs` / `DraggableTab`)
-- **Style:** Top bar (`68px` height) with BONA pom-pom emblem + bold `BONA` wordmark on the left, and capsule navigation tabs (`Úvod`, `O klube`, `Úspechy`, `Hra`) on the right.
-- **Active State:** Solid `#C0182E` pill with `#FFFFFF` text and spring-animated sliding indicator.
+### Navigation (`LiquidGlassButton` pills + `MobileNavDrawer`)
+- **Style:** Top bar (`64px`–`72px` height) with BONA pom-pom emblem + bold `Mažoretky BONA` wordmark on the left, and capsule navigation pills (`Úvod`, `O klube`, `Úspechy`, `Hra`) on the right (`MobileNavDrawer` on mobile).
+- **Active State:** Solid `#C0182E` filled `LiquidGlassButton` pill with `#FFFFFF` text.
 
 ### Buttons (`LiquidGlassButton`)
 - **Primary:** `#C0182E` background, `#FFFFFF` text, `9999px` radius, `10px 22px` padding.

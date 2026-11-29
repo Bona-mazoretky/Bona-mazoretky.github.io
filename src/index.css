@@ -30,6 +30,18 @@
   --color-emerald-deep: #15803d;
   --color-rose-tint: #fef2f2;
   --color-rose-hover: #fee2e2;
+  --color-blush-selected: #fff5f6;
+  --color-medal-gold: #92400e;
+  --color-medal-silver: #475569;
+  --color-medal-bronze: #9a3412;
+  --color-cat-costume: #fce7f3;
+  --color-cat-gymnastics: #e0f2fe;
+  --color-cat-equipment: #fef3c7;
+  --color-cat-competition: #dcfce7;
+  --color-cat-gymnastics-accent: #0284c7;
+  --color-cat-equipment-accent: #d97706;
+  --color-status-error: #dc2626;
+  --color-status-idle: #64748b;
   --color-dispersion-cyan: rgba(14, 165, 233, 0.06);
   --color-dispersion-amber: rgba(245, 158, 11, 0.05);
   --tracking-snug: -0.02em;
@@ -363,6 +375,15 @@ p {
 }
 @utility grid-cols-home-hero {
   grid-template-columns: 1.05fr 1.15fr;
+}
+
+@utility transition-surface {
+  transition-property: border-color, background-color, box-shadow;
+}
+
+.liquid-glass-specular-bevel {
+  pointer-events: none;
+  will-change: opacity, box-shadow;
 }
 
 @utility stretched-link {

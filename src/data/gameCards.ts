@@ -18,26 +18,26 @@ export const GAME_CATEGORIES: readonly GameCategory[] = [
   {
     id: "costume",
     label: "Kostým",
-    tintColor: "#FCE7F3",
-    chipBgClass: "bg-white/95 text-[#181A27]",
+    tintColor: "var(--color-cat-costume)",
+    chipBgClass: "bg-white/95 text-ink",
   },
   {
     id: "gymnastics",
     label: "Gymnastický prvok",
-    tintColor: "#E0F2FE",
-    chipBgClass: "bg-white/95 text-[#181A27]",
+    tintColor: "var(--color-cat-gymnastics)",
+    chipBgClass: "bg-white/95 text-ink",
   },
   {
     id: "equipment",
     label: "Náčinie",
-    tintColor: "#FEF3C7",
-    chipBgClass: "bg-white/95 text-[#181A27]",
+    tintColor: "var(--color-cat-equipment)",
+    chipBgClass: "bg-white/95 text-ink",
   },
   {
     id: "competition",
     label: "Súťaž",
-    tintColor: "#DCFCE7",
-    chipBgClass: "bg-white/95 text-[#181A27]",
+    tintColor: "var(--color-cat-competition)",
+    chipBgClass: "bg-white/95 text-ink",
   },
 ] as const;
 

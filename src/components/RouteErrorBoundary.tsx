@@ -35,7 +35,7 @@ export function RouteErrorBoundary() {
         innerClassName="flex flex-col items-center text-center gap-5"
       >
         <div className="space-y-2">
-          <p className="font-mono text-xs font-semibold tracking-widest text-crimson uppercase">
+          <p className="text-xs font-bold tracking-eyebrow text-primary uppercase">
             Mažoretky BONA
           </p>
           <h1 className="text-2xl font-extrabold tracking-tight text-navy">

@@ -39,10 +39,10 @@ const TRAY_DROP_X: Record<CategoryId, number> = {
 };
 
 const TRAY_ACCENT: Record<CategoryId, string> = {
-  costume: "#C0182E",
-  gymnastics: "#0284C7",
-  equipment: "#D97706",
-  competition: "#15803D",
+  costume: "var(--color-primary)",
+  gymnastics: "var(--color-cat-gymnastics-accent)",
+  equipment: "var(--color-cat-equipment-accent)",
+  competition: "var(--color-emerald-deep)",
 };
 
 const PHASE_LABEL: Record<RobotPhase, string> = {
@@ -60,17 +60,17 @@ const ARM_SPRING = {
 };
 
 function getStatusDotColor(phase: RobotPhase): string {
-  if (phase === "error") return "#DC2626";
-  if (phase === "placing") return "#15803D";
-  if (phase === "scanning" || phase === "carrying") return "#C0182E";
-  return "#64748B";
+  if (phase === "error") return "var(--color-status-error)";
+  if (phase === "placing") return "var(--color-emerald-deep)";
+  if (phase === "scanning" || phase === "carrying") return "var(--color-primary)";
+  return "var(--color-status-idle)";
 }
 
 function getWristLedColor(phase: RobotPhase, isHoldingCard: boolean): string {
-  if (phase === "error") return "#DC2626";
-  if (isHoldingCard) return "#15803D";
-  if (phase === "scanning") return "#C0182E";
-  return "#94A3B8";
+  if (phase === "error") return "var(--color-status-error)";
+  if (isHoldingCard) return "var(--color-emerald-deep)";
+  if (phase === "scanning") return "var(--color-primary)";
+  return "var(--color-status-idle)";
 }
 
 /**
@@ -118,12 +118,15 @@ function getDropChuteColors(
   accent: string,
 ): { stroke: string; fill: string } {
   if (isTargeted) {
-    const color = phase === "error" ? "#DC2626" : "#15803D";
+    const color =
+      phase === "error"
+        ? "var(--color-status-error)"
+        : "var(--color-emerald-deep)";
     return { stroke: color, fill: color };
   }
   return {
     stroke: accent,
-    fill: count === 4 ? "#15803D" : accent,
+    fill: count === 4 ? "var(--color-emerald-deep)" : accent,
   };
 }
 

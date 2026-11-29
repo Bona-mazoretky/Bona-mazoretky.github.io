@@ -137,7 +137,7 @@ export default function LiquidGlassDesktop({
   const { onKeyDown: handleKeyDown, onKeyUp: handleKeyUp } =
     useKeyboardClick(onClick);
 
-  const isPhysicsActive = physics.isHovered || physics.isHolding;
+  const isTransformActive = physics.isHolding;
 
   const tagStyle = useMemo(
     () =>
@@ -145,7 +145,7 @@ export default function LiquidGlassDesktop({
         style,
         effectiveMagnetic,
         effectiveSpringScale,
-        isPhysicsActive,
+        isTransformActive,
         physics.springPullX,
         physics.springPullY,
         physics.springScaleX,
@@ -155,7 +155,7 @@ export default function LiquidGlassDesktop({
       style,
       effectiveMagnetic,
       effectiveSpringScale,
-      isPhysicsActive,
+      isTransformActive,
       physics.springPullX,
       physics.springPullY,
       physics.springScaleX,

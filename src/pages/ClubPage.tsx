@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { InteractiveGlass } from "../components/LiquidGlass/Glass";
+import { StaticGlass } from "../components/LiquidGlass/StaticGlass";
 import { ThreadsBackground } from "../components/ThreadsBackground";
 import {
   AGE_CATEGORIES,
@@ -67,51 +67,39 @@ export function ClubPage() {
           </div>
         </section>
 
-        {/* Coaches — Tinted Blush Editorial Cards (awwwards-inspired) */}
+        {/* Coaches — Static Blush Editorial Cards */}
         <section>
-          <div className="flex items-baseline justify-between border-b-2 border-ink pb-3">
+          <div className="border-b-2 border-ink pb-3">
             <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
               Trénerky <span className="italic text-primary">BONA</span>
             </h2>
-            <span className="font-mono-tech text-xs font-bold text-ink-muted">
-              [ {String(CLUB_COACHES.length).padStart(2, "0")} ]
-            </span>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {CLUB_COACHES.map((coach, idx) => (
-              <InteractiveGlass
+            {CLUB_COACHES.map((coach) => (
+              <StaticGlass
                 key={coach.id}
-                as="article"
                 roundedClass="rounded-2xl"
-                springScale
-                magnetic={false}
                 className="w-full bg-blush! p-5"
-                innerClassName="flex h-full flex-col justify-between gap-6"
+                innerClassName="flex h-full flex-col justify-between gap-2"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-tech text-xs font-bold text-primary">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <span className="h-px flex-1 mx-3 bg-primary/20" aria-hidden="true" />
-                </div>
-
-                <div>
-                  <h3 className="font-display text-lg font-extrabold leading-snug text-ink">
-                    {coach.name}
-                  </h3>
-                  <p className="mt-1.5 text-sm font-semibold italic text-primary">
-                    {coach.category}
-                  </p>
-                </div>
-              </InteractiveGlass>
+                <h3 className="font-display text-lg font-extrabold leading-snug text-ink">
+                  {coach.name}
+                </h3>
+                <p className="text-sm font-semibold italic text-primary">
+                  {coach.category}
+                </p>
+              </StaticGlass>
             ))}
           </div>
         </section>
 
         {/* Categories & Contact — High-contrast Editorial Pair */}
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-sand-border bg-white p-7 sm:p-8">
+          <StaticGlass
+            roundedClass="rounded-2xl"
+            className="w-full bg-white! p-7 sm:p-8"
+          >
             <h2 className="font-display text-2xl font-extrabold text-ink">
               Vekové <span className="italic text-primary">kategórie</span>
             </h2>
@@ -124,16 +112,19 @@ export function ClubPage() {
                     className="flex items-center justify-between py-3 text-sm sm:text-base"
                   >
                     <span className="font-bold text-navy">{name}</span>
-                    <span className="font-mono-tech text-xs font-bold text-slate-muted sm:text-sm">
+                    <span className="text-xs font-bold tabular-nums text-slate-muted sm:text-sm">
                       {age}
                     </span>
                   </li>
                 );
               })}
             </ul>
-          </div>
+          </StaticGlass>
 
-          <div className="rounded-2xl bg-navy p-7 text-white sm:p-8">
+          <StaticGlass
+            roundedClass="rounded-2xl"
+            className="w-full bg-navy! p-7 text-white! sm:p-8"
+          >
             <h2 className="font-display text-2xl font-extrabold text-white">
               Tréningy a <span className="italic text-coral-soft">kontakt</span>
             </h2>
@@ -182,7 +173,7 @@ export function ClubPage() {
                 {CLUB_CONTACT.enrollmentGuidance}
               </p>
             </div>
-          </div>
+          </StaticGlass>
         </section>
 
         <p className="text-xs leading-relaxed text-slate-subtle">

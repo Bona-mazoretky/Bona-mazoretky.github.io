@@ -27,8 +27,8 @@ type AssignedByCategory = Record<CategoryId, number[]>;
 
 const CATEGORY_TOP_BAR: Record<CategoryId, string> = {
   costume: "bg-primary",
-  gymnastics: "bg-[#0284C7]",
-  equipment: "bg-[#D97706]",
+  gymnastics: "bg-cat-gymnastics-accent",
+  equipment: "bg-cat-equipment-accent",
   competition: "bg-emerald-deep",
 };
 
@@ -137,7 +137,7 @@ function getDeckCardSurfaceClass(
     return "cursor-default !bg-sand/80 opacity-45";
   }
   if (isSelected) {
-    return "!bg-[#FFF5F6] ring-2 ring-primary";
+    return "!bg-blush-selected ring-2 ring-primary";
   }
   return "!bg-canvas hover:!bg-white";
 }
@@ -193,12 +193,11 @@ function CompletionSummaryCard({
           <LiquidGlassButton
             variant="filled"
             onClick={onReset}
-            className="min-h-11 shrink-0 px-5 py-2.5 text-xs font-bold focus-visible:ring-primary focus-visible:ring-offset-white"
+            innerClassName="gap-1.5"
+            className="min-h-11 shrink-0 px-5 py-2.5 text-xs font-bold whitespace-nowrap focus-visible:ring-primary focus-visible:ring-offset-white"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              Hrať znova
-            </span>
+            <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
+            Hrať znova
           </LiquidGlassButton>
         </div>
 
@@ -276,7 +275,7 @@ export function GamePage() {
       };
     }
     return {
-      text: `Kartička č. ${String(initialNextCard.id).padStart(2, "0")} (${initialNextCard.label}) je na snímacej podložke — klikni na priehradku pod rukou`,
+      text: `Kartička č. ${String(initialNextCard.id).padStart(2, "0")} (${initialNextCard.label}) je na snímacej podložke. Klikni na priehradku pod rukou.`,
       showKeyHint: true,
     };
   });
@@ -371,7 +370,7 @@ export function GamePage() {
 
       if (announce) {
         setStatusState({
-          text: `Načítaná značka S2M-${String(card.id).padStart(2, "0")} (${card.label}) — vyber priehradku pod rukou`,
+          text: `Načítaná značka S2M-${String(card.id).padStart(2, "0")} (${card.label}). Vyber priehradku pod rukou.`,
           showKeyHint: true,
         });
       }
@@ -562,7 +561,7 @@ export function GamePage() {
     setRobotTargetCategory(null);
     setRobotPhase("carrying");
     setStatusState({
-      text: "Hra resetovaná. Kartička č. 01 (Mostík) je pripravená — vyber priehradku pod rukou",
+      text: "Hra resetovaná. Kartička č. 01 (Mostík) je pripravená, vyber priehradku pod rukou.",
       showKeyHint: true,
     });
   }, [cancelRunningAnimations]);
@@ -710,24 +709,23 @@ export function GamePage() {
             variant="filled"
             tint={isAutoRunning ? "var(--color-navy)" : undefined}
             onClick={toggleAutoDemo}
+            innerClassName="gap-1.5"
             className={cn(
               "min-h-11 px-3.5 py-2 text-xs font-bold whitespace-nowrap focus-visible:ring-primary focus-visible:ring-offset-canvas",
               !isAutoRunning && "shadow-primary-glow",
             )}
           >
-            <span className="inline-flex items-center gap-1.5">
-              {isAutoRunning ? (
-                <>
-                  <Square className="size-3.5 fill-current" aria-hidden="true" />
-                  Zastaviť auto
-                </>
-              ) : (
-                <>
-                  <Play className="size-3.5 fill-current" aria-hidden="true" />
-                  Auto simulácia
-                </>
-              )}
-            </span>
+            {isAutoRunning ? (
+              <>
+                <Square className="size-3.5 shrink-0 fill-current" aria-hidden="true" />
+                Zastaviť auto
+              </>
+            ) : (
+              <>
+                <Play className="size-3.5 shrink-0 fill-current" aria-hidden="true" />
+                Auto simulácia
+              </>
+            )}
           </LiquidGlassButton>
 
           <LiquidGlassButton
@@ -833,7 +831,11 @@ export function GamePage() {
                     as="button"
                     type="button"
                     variant="tinted"
-                    tint={isDragTarget ? "#FFF5F6" : category.tintColor}
+                    tint={
+                      isDragTarget
+                        ? "var(--color-blush-selected)"
+                        : category.tintColor
+                    }
                     ariaLabel={`Priehradka ${idx + 1}: ${category.label}, ${progress} z ${CARDS_PER_CATEGORY}`}
                     roundedClass="rounded-xl"
                     springScale={!completed && !isAutoRunning}
@@ -869,7 +871,7 @@ export function GamePage() {
                     </div>
 
                     {/* Fixed 4-slot single-row tray on mobile/small screens (zero height growth) */}
-                    <div className="grid grid-cols-4 gap-1 text-nano md:hidden">
+                    <div className="grid grid-cols-4 gap-1 text-xs md:hidden">
                       {slotIndices.map((slotIdx) => {
                         if (slotIdx >= placedIds.length) {
                           return (
@@ -956,11 +958,11 @@ export function GamePage() {
           </div>
 
           {/* Warm Light Status Ticker + Telemetry inside Workbench */}
-          <div className="flex h-11 flex-nowrap items-center justify-between gap-3 border-t border-rule bg-paper-warm px-3.5 text-xs font-medium text-ink sm:px-4 sm:text-sm">
+          <div className="flex min-h-11 flex-col items-start justify-between gap-1.5 border-t border-rule bg-paper-warm px-3.5 py-2.5 text-xs font-medium text-ink sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:text-sm">
             <span
               role="status"
               aria-live={statusState.quiet ? "off" : "polite"}
-              className="min-w-0 flex-1 truncate"
+              className="min-w-0 flex-1 leading-snug"
             >
               {statusState.text}
             </span>
@@ -1046,7 +1048,7 @@ export function GamePage() {
                       <CardArtwork cardId={card.id} />
                     </div>
 
-                    <span className="w-full truncate border-t border-rule/70 pt-1 text-center text-micro font-bold leading-tight text-ink">
+                    <span className="w-full truncate border-t border-rule/70 pt-1 text-center text-xs font-bold leading-tight text-ink">
                       {card.shortLabel}
                     </span>
                   </InteractiveGlass>

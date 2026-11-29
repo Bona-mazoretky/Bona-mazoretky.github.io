@@ -50,7 +50,7 @@ const THREADS: readonly ThreadSpec[] = [
     speed: 0.00038,
     phase: 3.9,
     lineWidth: 1.15,
-    color: "rgba(58, 3, 20, 0.08)",
+    color: "rgba(192, 24, 46, 0.08)",
   },
   {
     yRatio: 0.78,
