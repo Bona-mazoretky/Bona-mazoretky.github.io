@@ -1,6 +1,6 @@
-import { type ElementType, type Ref } from "react";
+import { type CSSProperties, type ElementType, type Ref } from "react";
 import { cn } from "../../utils/cn";
-import { INNER_GLASS_STYLE } from "./internal/config";
+import { FILLED_GLASS_STYLE, INNER_GLASS_STYLE } from "./internal/config";
 import { type StaticGlassPropsWithRef } from "./internal/types";
 import { InnerBorderOverlay } from "./internal/LiquidGlassOverlays";
 
@@ -14,6 +14,8 @@ export function StaticGlass({
   innerClassName = "",
   style,
   roundedClass = "rounded-full",
+  variant = "glass",
+  tint,
   ref,
   ...domProps
 }: Readonly<StaticGlassPropsWithRef>) {
@@ -21,13 +23,28 @@ export function StaticGlass({
   const ContentTag = isInline ? "span" : "div";
   const Tag = as as ElementType;
 
+  let surfaceClasses = cn(
+    "bg-surface/60 text-text-primary",
+    tint && "lg-glass-tinted",
+  );
+  if (variant === "filled") {
+    surfaceClasses = "lg-glass-filled";
+  } else if (variant === "tinted") {
+    surfaceClasses = "lg-glass-tinted-surface";
+  }
+
+  const resolvedStyle = tint
+    ? ({ ...style, "--lg-tint": tint } as CSSProperties)
+    : style;
+
   return (
     <Tag
       ref={ref as Ref<HTMLDivElement | HTMLSpanElement>}
       draggable={false}
-      style={style}
+      style={resolvedStyle}
       className={cn(
-        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden bg-surface/60 text-text-primary backdrop-blur-sm backdrop-saturate-150 select-none [-webkit-user-drag:none] [user-drag:none] md:backdrop-blur-lg",
+        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden shadow-glass-surface backdrop-blur-sm backdrop-saturate-150 select-none [-webkit-user-drag:none] [user-drag:none] md:backdrop-blur-lg",
+        surfaceClasses,
         roundedClass,
         className,
       )}
@@ -36,7 +53,7 @@ export function StaticGlass({
       <InnerBorderOverlay
         borderActiveClasses="bg-white/[0.015]"
         roundedClass={roundedClass}
-        style={INNER_GLASS_STYLE}
+        style={variant === "filled" ? FILLED_GLASS_STYLE : INNER_GLASS_STYLE}
       />
       <ContentTag
         className={cn(

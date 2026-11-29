@@ -29,26 +29,26 @@ colors:
 typography:
   display:
     fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
-    fontSize: "4rem"
-    fontWeight: 800
+    fontSize: "clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)"
+    fontWeight: 600
     lineHeight: 1.02
     letterSpacing: "-0.03em"
   editorial:
     fontFamily: "Fraunces, Georgia, serif"
-    fontSize: "4rem"
-    fontWeight: 700
+    fontSize: "clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)"
+    fontWeight: 600
     lineHeight: 1.02
     letterSpacing: "-0.02em"
   headline:
     fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 700
+    fontSize: "clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem)"
+    fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.02em"
   title:
     fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
     fontSize: "1.125rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.01em"
   body:
@@ -57,12 +57,24 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "0em"
+  body-sm:
+    fontFamily: "Albert Sans, system-ui, -apple-system, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0em"
   label:
     fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
     fontSize: "0.75rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.06em"
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: "0.01em"
+  caption:
+    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: "0.01em"
 rounded:
   sm: "8px"
   md: "12px"
@@ -149,16 +161,22 @@ A restrained white-and-ink foundation punctuated by BONA crimson and semantic pa
 
 **Display Font:** Albert Sans (upright) paired with **Fraunces** (italic editorial accents, `system-ui, -apple-system, sans-serif` fallback)
 **Body Font:** Albert Sans (with `system-ui, -apple-system, sans-serif` fallback)
-**Label/Mono Font:** JetBrains Mono (with `ui-monospace, SFMono-Regular, monospace` fallback) — used strictly for robotic arm telemetry, Scene2Model marker IDs, coordinates, and tabular counters.
+**Label/Mono Font:** JetBrains Mono (with `ui-monospace, SFMono-Regular, monospace` fallback) — used for robotic arm telemetry, Scene2Model marker IDs, coordinates, and tabular counters.
 
-**Character:** Expressive neo-grotesque editorial display in natural sentence case paired with a crisp 16px Slovak body face and monospace laboratory telemetry.
+**Character:** Expressive neo-grotesque editorial display in natural sentence case paired with a crisp `1rem` (`16px`) Slovak body face and monospace laboratory telemetry.
+
+### Apple HIG Typography Rules
+- **Dynamic Type & `rem` scaling:** Root stays at `100%` (`1rem = 16px`), layout spacing scales in `rem`, and touch inputs remain at least `16px` on coarse pointers to prevent iOS auto-zoom.
+- **Size-specific tracking:** Large display headings use negative tracking (`-0.02em` to `-0.03em`); body text stays at `0em`; small labels (`11px`–`12px`) use slightly positive tracking (`+0.01em`) and never negative tracking.
+- **Inverse leading:** Tight line-height (`1.02`–`1.12`) on display headings, comfortable leading (`1.5`–`1.6`) on body prose.
+- **Optical sizing & floor:** `font-optical-sizing: auto` enabled for variable faces (`Albert Sans`, `Fraunces`); minimum text size is `0.6875rem` (`11px`, iOS HIG Caption 2 floor).
 
 ### Hierarchy
-- **Display** (800, `2.5rem` / `40px`, line-height `1.12`): Page hero titles (`Kto sú mažoretky BONA`, `Zaraď kartičku do kategórie`).
-- **Headline** (800, `1.5rem` / `24px`, line-height `1.25`): Section titles (`Čo tu nájdete`, `Vedúca súboru`, `Zoznam úspechov`).
-- **Title** (700, `1.125rem` / `18px`, line-height `1.35`): Card headings (`O klube`, `Úspechy`, `Hra`, `Mgr. Elena Martinková`, category box titles).
-- **Body** (400, `0.9375rem` / `15px`, line-height `1.6`): Descriptions, bios, and game instructions (max `65ch`).
-- **Label** (700, `0.75rem` / `12px`, letter-spacing `0.06em`, uppercase): Section kickers (`O KLUBE`, `ÚSPECHY`, `HRA`) and status badges.
+- **Display** (`600`, `clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)`, line-height `1.02`, tracking `-0.03em`): Page hero titles (`Mažoretky BONA`, `Kto sú mažoretky BONA`).
+- **Headline** (`600`, `clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem)`, line-height `1.12`, tracking `-0.02em`): Section titles (`Čo tu nájdete`, `Vedúca súboru`, `Zoznam úspechov`).
+- **Title** (`600`, `1.125rem` / `18px`, line-height `1.3`, tracking `-0.01em`): Card headings (`O klube`, `Úspechy`, `Hra`, `Mgr. Elena Martinková`, category box titles).
+- **Body** (`400`, `1rem` / `16px`, line-height `1.6`, tracking `0em`): Descriptions, bios, and game instructions (max `65ch`).
+- **Label / Caption** (`500`, `0.75rem` / `12px` and `0.6875rem` / `11px`, tracking `+0.01em`, sentence case): Metadata, counts, keycaps, and Scene2Model marker IDs.
 
 ## Layout
 

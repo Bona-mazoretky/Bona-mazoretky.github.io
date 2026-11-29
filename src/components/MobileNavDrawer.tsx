@@ -59,15 +59,15 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
             />
           }
         >
-          <Menu className="size-5" aria-hidden="true" />
+          <Menu className="size-4" strokeWidth={1.5} aria-hidden="true" />
         </Drawer.Trigger>
 
         <Drawer.Portal>
           <Drawer.Backdrop className="mobile-nav-backdrop" />
           <Drawer.Viewport className="mobile-nav-viewport">
             <Drawer.Popup className="mobile-nav-popup">
-              <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between gap-3 border-b border-rule p-4">
+                <div className="flex items-center gap-2">
                   <picture>
                     <source srcSet="/images/pompom-emblem.webp" type="image/webp" />
                     <img
@@ -76,10 +76,10 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                       width={32}
                       height={32}
                       decoding="async"
-                      className="size-8 rounded-full border border-rule bg-white object-contain p-0.5"
+                      className="size-8 rounded-full border border-rule bg-white object-contain p-1"
                     />
                   </picture>
-                  <Drawer.Title className="font-display text-lg font-extrabold tracking-tight text-ink">
+                  <Drawer.Title className="font-display text-lg font-semibold tracking-tight text-ink">
                     BONA
                   </Drawer.Title>
                 </div>
@@ -93,7 +93,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                     />
                   }
                 >
-                  <X className="size-5" aria-hidden="true" />
+                  <X className="size-4" strokeWidth={1.5} aria-hidden="true" />
                 </Drawer.Close>
               </div>
 
@@ -101,10 +101,10 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                 Hlavná navigácia webu Mažoretky BONA
               </Drawer.Description>
 
-              <Drawer.Content className="mobile-nav-drawer-content px-4 py-5">
+              <Drawer.Content className="mobile-nav-drawer-content p-4">
                 <nav
                   aria-label="Mobilná"
-                  className="flex flex-col gap-2.5"
+                  className="flex flex-col gap-2"
                 >
                   {items.map((item) => {
                     const isActive = currentPath === item.path;
@@ -122,7 +122,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                         onClick={(e) => handleSpaNav(e, item.path)}
                         innerClassName="justify-between px-4"
                         className={cn(
-                          "min-h-12 w-full text-base font-bold transition-colors active:scale-98 focus-visible:ring-primary focus-visible:ring-offset-paper",
+                          "min-h-12 w-full text-base font-medium transition-colors active:scale-98 focus-visible:ring-primary focus-visible:ring-offset-paper",
                           isActive && "shadow-sm",
                         )}
                       >
@@ -132,6 +132,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                             "size-4 shrink-0",
                             isActive ? "text-white/80" : "text-ink-muted",
                           )}
+                          strokeWidth={1.5}
                           aria-hidden="true"
                         />
                       </LiquidGlassButton>
@@ -140,7 +141,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                 </nav>
               </Drawer.Content>
 
-              <div className="border-t border-rule px-5 pt-4 text-xs font-medium text-ink-muted">
+              <div className="border-t border-rule px-4 pt-4 text-xs font-medium text-ink-muted">
                 Mažoretky BONA · Považská Bystrica
               </div>
             </Drawer.Popup>

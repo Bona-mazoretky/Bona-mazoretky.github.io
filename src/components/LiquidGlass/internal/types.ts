@@ -19,6 +19,8 @@ type NonInteractiveHtmlProps =
   | "type"
   | "disabled";
 
+export type GlassVariant = "glass" | "tinted" | "filled";
+
 /**
  * Pure layout and glass styling properties.
  * Does not include physics or motion properties.
@@ -33,9 +35,9 @@ interface StaticGlassProps extends Omit<
   innerClassName?: string;
   style?: CSSProperties;
   roundedClass?: string;
+  variant?: GlassVariant;
+  tint?: string;
 }
-
-export type GlassVariant = "glass" | "tinted" | "filled";
 
 /**
  * Interactive glass properties with physics and motion settings.
@@ -53,8 +55,6 @@ interface InteractiveGlassProps extends Omit<StaticGlassProps, "as"> {
   springScale?: boolean;
   magnetic?: boolean;
   magneticStrength?: number;
-  variant?: GlassVariant;
-  tint?: string;
 }
 
 /**

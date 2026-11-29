@@ -46,11 +46,11 @@ const TRAY_ACCENT: Record<CategoryId, string> = {
 };
 
 const PHASE_LABEL: Record<RobotPhase, string> = {
-  idle: "PRIPRAVENÉ",
-  scanning: "SKEN · S2M",
-  carrying: "ÚCHOP",
-  placing: "UKLADANIE",
-  error: "CHYBA",
+  idle: "Pripravené",
+  scanning: "Sken · S2M",
+  carrying: "Úchop",
+  placing: "Ukladanie",
+  error: "Chyba",
 };
 
 const ARM_SPRING = {
@@ -263,34 +263,34 @@ export function RoboticArmWorkbench({
   const statusDotColor = getStatusDotColor(phase);
 
   return (
-    <div className="bg-white text-navy">
+    <div className="flex flex-1 flex-col bg-white text-navy">
       {/* Warm Editorial Instrument Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-3 py-2 sm:px-4 sm:py-2.5">
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-4 py-2">
+        <div className="flex shrink-0 items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-block size-2 shrink-0 rounded-full"
             style={{ backgroundColor: statusDotColor }}
           />
-          <span className="whitespace-nowrap font-mono-tech text-xs font-bold tracking-wider text-navy uppercase">
+          <span className="whitespace-nowrap font-mono-tech text-xs font-medium text-navy">
             Robotická ruka
           </span>
           {isAutoRunning ? (
-            <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 font-mono-tech text-xs font-bold tracking-wider text-white uppercase sm:px-2">
-              AUTO
+            <span className="shrink-0 rounded-md bg-primary px-2 py-0.5 font-mono-tech text-xs font-medium text-white">
+              Auto
             </span>
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1.5 font-mono-tech text-xs text-slate-muted sm:gap-3">
-          <span className="shrink-0 whitespace-nowrap">
-            <strong className="text-navy">{PHASE_LABEL[phase]}</strong>
+        <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2 font-mono-tech text-xs text-slate-muted sm:gap-3">
+          <span className="shrink-0 whitespace-nowrap font-medium text-navy">
+            {PHASE_LABEL[phase]}
           </span>
-          <span className="shrink-0 whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-bold text-primary ring-1 ring-sand-border">
+          <span className="shrink-0 whitespace-nowrap rounded bg-white px-2 py-0.5 font-medium text-primary ring-1 ring-sand-border">
             {markerCode}
           </span>
           {activeCardLabel ? (
-            <span className="hidden min-w-0 truncate font-sans text-xs font-bold text-navy min-[380px]:inline">
+            <span className="hidden min-w-0 truncate font-sans text-xs font-medium text-navy min-[380px]:inline">
               {activeCardLabel}
             </span>
           ) : null}
@@ -298,7 +298,7 @@ export function RoboticArmWorkbench({
       </div>
 
       {/* Light Studio Drafting Mat & Kinematic Dobot Arm */}
-      <div className="relative w-full bg-canvas-muted px-2 pt-2 pb-1">
+      <div className="relative flex flex-1 items-center bg-canvas-muted px-2 pt-2 pb-1">
         <svg
           viewBox="0 0 760 250"
           className="h-auto w-full select-none"
@@ -370,13 +370,13 @@ export function RoboticArmWorkbench({
             />
             <text
               x="56"
-              y="13"
+              y="14"
               fill="#475569"
-              fontSize="13"
-              fontWeight="700"
+              fontSize="17"
+              fontWeight="600"
               fontFamily="JetBrains Mono, monospace"
             >
-              KAMERA · SCENE2MODEL
+              Kamera · Scene2Model
             </text>
           </g>
 
@@ -400,14 +400,14 @@ export function RoboticArmWorkbench({
             />
             <text
               x="102"
-              y="196"
+              y="198"
               textAnchor="middle"
               fill="#475569"
-              fontSize="13"
-              fontWeight="700"
+              fontSize="17"
+              fontWeight="600"
               fontFamily="JetBrains Mono, monospace"
             >
-              SNÍMACIA ZÓNA
+              Snímacia zóna
             </text>
 
             {activeCardId !== null && phase === "scanning" ? (

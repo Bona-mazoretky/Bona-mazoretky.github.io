@@ -68,27 +68,56 @@ export function AchievementsPage() {
       {/* Championship Header */}
       <section className="relative overflow-hidden border-b border-rule bg-paper-warm">
         <ThreadsBackground />
-        <div className="relative z-10 mx-auto max-w-290 px-4 py-10 sm:px-6 sm:py-14">
-          <h1 className="font-display text-4xl font-extrabold leading-1.03 tracking-tighter-display text-ink sm:text-5xl">
-            {ACHIEVEMENTS_HERO.title.slice(
-              0,
-              ACHIEVEMENTS_HERO.title.lastIndexOf(" "),
-            )}{" "}
-            <span className="italic text-primary">
+        <div className="relative z-10 mx-auto grid max-w-290 grid-cols-1 items-end gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h1 className="font-display text-hero font-semibold leading-1.03 tracking-tighter-display text-ink">
               {ACHIEVEMENTS_HERO.title.slice(
-                ACHIEVEMENTS_HERO.title.lastIndexOf(" ") + 1,
-              )}
-            </span>
-          </h1>
-          <p className="mt-4 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
-            {ACHIEVEMENTS_HERO.description}
-          </p>
+                0,
+                ACHIEVEMENTS_HERO.title.lastIndexOf(" "),
+              )}{" "}
+              <span className="italic text-primary">
+                {ACHIEVEMENTS_HERO.title.slice(
+                  ACHIEVEMENTS_HERO.title.lastIndexOf(" ") + 1,
+                )}
+              </span>
+            </h1>
+            <p className="mt-4 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
+              {ACHIEVEMENTS_HERO.description}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-rule border-t border-rule pt-4 lg:col-span-5 lg:border-t-0 lg:pt-0">
+            <div className="px-4 first:pl-0 last:pr-0">
+              <div className="font-display text-3xl font-semibold tabular-nums text-medal-gold">
+                {MEDAL_COUNTS[1]}
+              </div>
+              <div className="mt-1 text-xs font-medium text-ink-muted">
+                1. miesto
+              </div>
+            </div>
+            <div className="px-4 first:pl-0 last:pr-0">
+              <div className="font-display text-3xl font-semibold tabular-nums text-medal-silver">
+                {MEDAL_COUNTS[2]}
+              </div>
+              <div className="mt-1 text-xs font-medium text-ink-muted">
+                2. miesto
+              </div>
+            </div>
+            <div className="px-4 first:pl-0 last:pr-0">
+              <div className="font-display text-3xl font-semibold tabular-nums text-medal-bronze">
+                {MEDAL_COUNTS[3]}
+              </div>
+              <div className="mt-1 text-xs font-medium text-ink-muted">
+                3. miesto
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-290 px-4 py-12 sm:px-6 sm:py-16">
         {/* Highlight Strip */}
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {HIGHLIGHT_TITLES.map((item) => {
             const lastSpace = item.title.lastIndexOf(" ");
             const leading = lastSpace >= 0 ? item.title.slice(0, lastSpace) : "";
@@ -98,11 +127,13 @@ export function AchievementsPage() {
             return (
               <StaticGlass
                 key={item.id}
+                variant="tinted"
+                tint="var(--color-blush)"
                 roundedClass="rounded-2xl"
-                className="w-full bg-blush! p-6"
+                className="w-full p-6"
                 innerClassName="flex h-full flex-col justify-between"
               >
-                <h2 className="font-display text-2xl font-extrabold leading-1.1 tracking-snug text-ink">
+                <h2 className="font-display text-2xl font-semibold leading-1.1 tracking-snug text-ink">
                   {leading ? (
                     <>
                       <span>{leading} </span>
@@ -114,7 +145,7 @@ export function AchievementsPage() {
                 </h2>
 
                 <div className="mt-6 border-t border-primary/15 pt-3">
-                  <p className="text-xs font-semibold text-oxblood">
+                  <p className="text-xs font-medium text-oxblood">
                     {item.subtitle}
                   </p>
                 </div>
@@ -124,9 +155,9 @@ export function AchievementsPage() {
         </section>
 
         {/* Results Ledger with Segmented Filter */}
-        <section className="mt-14">
+        <section className="mt-12">
           <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-4 sm:flex-row sm:items-end">
-            <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
+            <h2 className="font-display text-2xl font-semibold tracking-snug text-ink sm:text-3xl">
               Zoznam <span className="italic text-primary">úspechov</span>
             </h2>
 
@@ -138,12 +169,12 @@ export function AchievementsPage() {
                 variant="segmented"
                 highlightClassName="segmented-highlight-flat"
                 aria-label="Filter umiestnení"
-                className="grid w-full grid-cols-2 gap-1 rounded-xl border border-rule bg-paper-warm p-1 sm:inline-flex sm:w-fit sm:flex-nowrap"
+                className="flex w-full flex-nowrap items-center gap-1 rounded-xl border border-rule bg-paper-warm p-1 sm:inline-flex sm:w-fit"
               >
                 <Tab
                   value="all"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg p-2 text-xs font-medium whitespace-nowrap tabular-nums text-ink-muted sm:flex-none sm:px-3"
                   activeClassName="text-white"
                 >
                   Všetko ({ACHIEVEMENTS_LIST.length})
@@ -151,26 +182,35 @@ export function AchievementsPage() {
                 <Tab
                   value="1"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg p-2 text-xs font-medium whitespace-nowrap tabular-nums text-ink-muted sm:flex-none sm:px-3"
                   activeClassName="text-white"
                 >
-                  1. miesto ({MEDAL_COUNTS[1]})
+                  <span className="sm:hidden">1. ({MEDAL_COUNTS[1]})</span>
+                  <span className="hidden sm:inline">
+                    1. miesto ({MEDAL_COUNTS[1]})
+                  </span>
                 </Tab>
                 <Tab
                   value="2"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg p-2 text-xs font-medium whitespace-nowrap tabular-nums text-ink-muted sm:flex-none sm:px-3"
                   activeClassName="text-white"
                 >
-                  2. miesto ({MEDAL_COUNTS[2]})
+                  <span className="sm:hidden">2. ({MEDAL_COUNTS[2]})</span>
+                  <span className="hidden sm:inline">
+                    2. miesto ({MEDAL_COUNTS[2]})
+                  </span>
                 </Tab>
                 <Tab
                   value="3"
                   aria-controls="achievements-panel"
-                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-ink-muted sm:px-3"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg p-2 text-xs font-medium whitespace-nowrap tabular-nums text-ink-muted sm:flex-none sm:px-3"
                   activeClassName="text-white"
                 >
-                  3. miesto ({MEDAL_COUNTS[3]})
+                  <span className="sm:hidden">3. ({MEDAL_COUNTS[3]})</span>
+                  <span className="hidden sm:inline">
+                    3. miesto ({MEDAL_COUNTS[3]})
+                  </span>
                 </Tab>
               </Tabs>
             </div>
@@ -192,34 +232,42 @@ export function AchievementsPage() {
             {groupedAchievements.map((group) => (
               <div
                 key={group.key}
-                className="grid grid-cols-1 gap-3 py-5 md:grid-cols-timeline md:gap-6"
+                className="grid grid-cols-1 gap-3 py-4 md:grid-cols-timeline md:gap-6"
               >
-                <div className="font-display text-lg font-extrabold tracking-snug tabular-nums text-primary sm:text-xl">
+                <div className="font-display text-lg font-semibold tracking-snug tabular-nums text-primary sm:text-xl">
                   {group.year}
                 </div>
 
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-ink sm:text-lg">
+                  <h3 className="font-display text-base font-semibold text-ink sm:text-lg">
                     {group.event}
                   </h3>
 
-                  <ul className="mt-2.5 divide-y divide-rule/70">
+                  <ul className="mt-2 divide-y divide-rule/70">
                     {group.items.map((item) => (
                       <li
                         key={item.id}
-                        className="flex flex-col gap-2 py-2.5 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 py-2 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <span className="text-sm font-medium text-ink/85 sm:text-base">
                           {item.discipline}
                         </span>
 
                         <span
-                          className={`inline-flex shrink-0 items-center gap-2 text-xs font-bold tabular-nums sm:w-28 sm:justify-start ${MEDAL_TEXT[item.place]}`}
+                          className={`inline-flex shrink-0 items-center gap-2 text-xs font-medium tabular-nums sm:w-28 sm:justify-start ${MEDAL_TEXT[item.place]}`}
                         >
                           {item.place === 1 ? (
-                            <Trophy className="size-3.5 shrink-0" aria-hidden="true" />
+                            <Trophy
+                              className="size-4 shrink-0"
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <Medal className="size-3.5 shrink-0" aria-hidden="true" />
+                            <Medal
+                              className="size-4 shrink-0"
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            />
                           )}
                           <span>{item.placeLabel}</span>
                         </span>

@@ -43,20 +43,20 @@ export const GAME_CATEGORIES: readonly GameCategory[] = [
 
 export const GAME_CARDS: readonly GameCard[] = [
   { id: 1, label: "Mostík", shortLabel: "Mostík", category: "gymnastics" },
-  { id: 2, label: "Ružový kostým", shortLabel: "Ruž. kostým", category: "costume" },
+  { id: 2, label: "Ružový kostým", shortLabel: "Ruž. šaty", category: "costume" },
   { id: 3, label: "Pohár", shortLabel: "Pohár", category: "competition" },
   { id: 4, label: "Červeno-strieborný pom-pom", shortLabel: "Červ. pom", category: "equipment" },
-  { id: 5, label: "Zelený kostým", shortLabel: "Zel. kostým", category: "costume" },
+  { id: 5, label: "Zelený kostým", shortLabel: "Zel. šaty", category: "costume" },
   { id: 6, label: "Stojka", shortLabel: "Stojka", category: "gymnastics" },
   { id: 7, label: "Zlatý pom-pom", shortLabel: "Zlatý pom", category: "equipment" },
   { id: 8, label: "Porota", shortLabel: "Porota", category: "competition" },
   { id: 9, label: "Stupeň víťazov", shortLabel: "Stupeň", category: "competition" },
-  { id: 10, label: "Tyrkysový kostým", shortLabel: "Tyrk. kostým", category: "costume" },
+  { id: 10, label: "Tyrkysový kostým", shortLabel: "Tyrk. šaty", category: "costume" },
   { id: 11, label: "Hviezdica", shortLabel: "Hviezdica", category: "gymnastics" },
-  { id: 12, label: "Strieborný pom-pom", shortLabel: "Strieb. pom", category: "equipment" },
+  { id: 12, label: "Strieborný pom-pom", shortLabel: "Str. pom", category: "equipment" },
   { id: 13, label: "Šnúra", shortLabel: "Šnúra", category: "gymnastics" },
   { id: 14, label: "Tyrkysovo-čierny pom-pom", shortLabel: "Tyrk. pom", category: "equipment" },
-  { id: 15, label: "Zlatý kostým", shortLabel: "Zlatý kostým", category: "costume" },
+  { id: 15, label: "Zlatý kostým", shortLabel: "Zlaté šaty", category: "costume" },
   { id: 16, label: "Medaila 1. miesto", shortLabel: "Medaila", category: "competition" },
 ] as const;
 

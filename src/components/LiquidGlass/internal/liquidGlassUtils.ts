@@ -223,7 +223,7 @@ export function resolveGlassSurfaceProps({
   }
 
   const baseClasses = cn(
-    "group relative isolate inline-flex items-center justify-center backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
+    "group relative isolate inline-flex items-center justify-center shadow-glass-surface backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
     surfaceClasses,
     cursorAndFocusClasses,
     roundedClass,

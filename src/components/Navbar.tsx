@@ -32,7 +32,7 @@ export function Navbar() {
 
   return (
     <header className="site-header sticky top-0 z-50 border-b border-rule bg-paper/92 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-290 items-center justify-between gap-2 px-4 sm:h-18 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-290 items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <Link
           to="/"
           onPointerEnter={() => preloadRoute("/")}
@@ -48,10 +48,10 @@ export function Navbar() {
               width={32}
               height={32}
               decoding="async"
-              className="size-7 rounded-full border border-rule bg-white object-contain p-0.5 sm:size-8"
+              className="size-8 rounded-full border border-rule bg-white object-contain p-1"
             />
           </picture>
-          <span className="font-display inline-flex items-baseline gap-1 text-lg font-extrabold tracking-tight sm:text-xl">
+          <span className="font-display inline-flex items-baseline gap-1 text-lg font-semibold tracking-tight sm:text-xl">
             <span>Mažoretky</span>
             <span className="italic text-primary">BONA</span>
           </span>
@@ -75,7 +75,7 @@ export function Navbar() {
                 onFocus={() => preloadRoute(item.path)}
                 onClick={(e) => handleSpaNav(e, item.path)}
                 className={cn(
-                  "px-4 py-2 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-primary focus-visible:ring-offset-paper",
+                  "px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-primary focus-visible:ring-offset-paper",
                   isActive && "shadow-sm",
                 )}
               >

@@ -16,12 +16,9 @@ export interface AchievementItem {
 }
 
 export const ACHIEVEMENTS_HERO = {
-  kicker: "ÚSPECHY",
   title: "Naše umiestnenia na súťažiach",
   description:
-    "Výber medailových umiestnení z majstrovstiev Slovenska, Európy a sveta, zoradený od najnovších.",
-  photoPlaceholderTitle: "FOTO ZO SÚŤAŽE",
-  photoPlaceholderSubtitle: "(dievčatá s medailami alebo pohárom)",
+    "Výber medailových umiestnení z majstrovstiev Slovenska, Európy a sveta, zoradený od najnovších",
 } as const;
 
 export const HIGHLIGHT_TITLES: readonly HighlightTitle[] = [
@@ -132,11 +129,50 @@ export const ACHIEVEMENTS_LIST: readonly AchievementItem[] = [
     placeLabel: "3. miesto",
   },
   {
-    id: "ms-sr-2023-24-puchov",
+    id: "ms-sr-2023-24-puchov-seniorky-miniformacia",
     year: "2023/24",
     event: "Majstrovstvá Slovenska, Púchov",
-    discipline:
-      "Seniorky – miniformácia, defilé, pódia · Kadetky – defilé, duo, miniformácia",
+    discipline: "Seniorky – miniformácia",
+    place: 1,
+    placeLabel: "1. miesto",
+  },
+  {
+    id: "ms-sr-2023-24-puchov-seniorky-defile",
+    year: "2023/24",
+    event: "Majstrovstvá Slovenska, Púchov",
+    discipline: "Seniorky – defilé",
+    place: 1,
+    placeLabel: "1. miesto",
+  },
+  {
+    id: "ms-sr-2023-24-puchov-seniorky-podia",
+    year: "2023/24",
+    event: "Majstrovstvá Slovenska, Púchov",
+    discipline: "Seniorky – pódiová formácia",
+    place: 1,
+    placeLabel: "1. miesto",
+  },
+  {
+    id: "ms-sr-2023-24-puchov-kadetky-defile",
+    year: "2023/24",
+    event: "Majstrovstvá Slovenska, Púchov",
+    discipline: "Kadetky – defilé",
+    place: 1,
+    placeLabel: "1. miesto",
+  },
+  {
+    id: "ms-sr-2023-24-puchov-kadetky-duo",
+    year: "2023/24",
+    event: "Majstrovstvá Slovenska, Púchov",
+    discipline: "Kadetky – duo",
+    place: 1,
+    placeLabel: "1. miesto",
+  },
+  {
+    id: "ms-sr-2023-24-puchov-kadetky-miniformacia",
+    year: "2023/24",
+    event: "Majstrovstvá Slovenska, Púchov",
+    discipline: "Kadetky – miniformácia",
     place: 1,
     placeLabel: "1. miesto",
   },

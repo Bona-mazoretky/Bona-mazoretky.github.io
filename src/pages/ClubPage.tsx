@@ -16,13 +16,13 @@ export function ClubPage() {
       {/* Editorial Hero */}
       <section className="relative overflow-hidden border-b border-rule bg-paper-warm">
         <ThreadsBackground />
-        <div className="relative z-10 mx-auto grid max-w-290 grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-club-hero lg:gap-12">
+        <div className="relative z-10 mx-auto grid max-w-290 grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-club-hero lg:gap-12">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-1.03 tracking-tighter-display text-ink sm:text-5xl">
+            <h1 className="font-display text-hero font-semibold leading-1.03 tracking-tighter-display text-ink">
               {CLUB_HERO.title.replace(/ BONA$/, "")}{" "}
               <span className="italic text-primary">BONA</span>
             </h1>
-            <p className="mt-5 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
+            <p className="mt-6 max-w-54ch text-sm leading-relaxed text-ink-muted sm:text-base">
               {CLUB_HERO.description}
             </p>
           </div>
@@ -36,7 +36,6 @@ export function ClubPage() {
                 width={1376}
                 height={768}
                 fetchPriority="high"
-                decoding="async"
                 className="aspect-16/10 w-full object-cover"
               />
             </picture>
@@ -44,18 +43,18 @@ export function ClubPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-290 space-y-14 px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mx-auto max-w-290 space-y-12 px-4 py-12 sm:px-6 sm:py-16">
         {/* Leader — Editorial Architectural Split */}
         <section className="border-t-2 border-ink pt-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <div className="md:col-span-5">
-              <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
+              <h2 className="font-display text-2xl font-semibold tracking-snug text-ink sm:text-3xl">
                 {CLUB_LEADER.sectionTitle}
               </h2>
-              <p className="font-display mt-3 text-xl font-extrabold italic text-ink">
+              <p className="font-display mt-3 text-xl font-semibold italic text-ink">
                 {CLUB_LEADER.name}
               </p>
-              <p className="mt-0.5 text-sm font-bold text-primary">
+              <p className="mt-1 text-sm font-medium text-primary">
                 {CLUB_LEADER.role}
               </p>
             </div>
@@ -67,10 +66,10 @@ export function ClubPage() {
           </div>
         </section>
 
-        {/* Coaches — Static Blush Editorial Cards */}
+        {/* Coaches — Filled Glass Editorial Cards */}
         <section>
           <div className="border-b-2 border-ink pb-3">
-            <h2 className="font-display text-2xl font-extrabold tracking-snug text-ink sm:text-3xl">
+            <h2 className="font-display text-2xl font-semibold tracking-snug text-ink sm:text-3xl">
               Trénerky <span className="italic text-primary">BONA</span>
             </h2>
           </div>
@@ -79,14 +78,16 @@ export function ClubPage() {
             {CLUB_COACHES.map((coach) => (
               <StaticGlass
                 key={coach.id}
+                variant="tinted"
+                tint="var(--color-blush)"
                 roundedClass="rounded-2xl"
-                className="w-full bg-blush! p-5"
+                className="w-full p-5"
                 innerClassName="flex h-full flex-col justify-between gap-2"
               >
-                <h3 className="font-display text-lg font-extrabold leading-snug text-ink">
+                <h3 className="font-display text-base font-semibold leading-snug text-ink sm:text-lg">
                   {coach.name}
                 </h3>
-                <p className="text-sm font-semibold italic text-primary">
+                <p className="text-sm font-medium italic text-primary">
                   {coach.category}
                 </p>
               </StaticGlass>
@@ -95,15 +96,18 @@ export function ClubPage() {
         </section>
 
         {/* Categories & Contact — High-contrast Editorial Pair */}
-        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <section className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
           <StaticGlass
+            variant="tinted"
+            tint="var(--color-surface)"
             roundedClass="rounded-2xl"
-            className="w-full bg-white! p-7 sm:p-8"
+            className="size-full p-6 sm:p-8"
+            innerClassName="flex h-full flex-col justify-between"
           >
-            <h2 className="font-display text-2xl font-extrabold text-ink">
+            <h2 className="font-display text-2xl font-semibold text-ink">
               Vekové <span className="italic text-primary">kategórie</span>
             </h2>
-            <ul className="mt-5 divide-y divide-sand-border">
+            <ul className="mt-6 divide-y divide-sand-border">
               {AGE_CATEGORIES.map((category) => {
                 const [name, age] = category.label.split(" – ");
                 return (
@@ -111,8 +115,8 @@ export function ClubPage() {
                     key={category.id}
                     className="flex items-center justify-between py-3 text-sm sm:text-base"
                   >
-                    <span className="font-bold text-navy">{name}</span>
-                    <span className="text-xs font-bold tabular-nums text-slate-muted sm:text-sm">
+                    <span className="font-medium text-navy">{name}</span>
+                    <span className="text-xs font-medium tabular-nums text-slate-muted sm:text-sm">
                       {age}
                     </span>
                   </li>
@@ -122,14 +126,16 @@ export function ClubPage() {
           </StaticGlass>
 
           <StaticGlass
+            variant="filled"
+            tint="var(--color-navy)"
             roundedClass="rounded-2xl"
-            className="w-full bg-navy! p-7 text-white! sm:p-8"
+            className="w-full p-6 sm:p-8"
           >
-            <h2 className="font-display text-2xl font-extrabold text-white">
+            <h2 className="font-display text-2xl font-semibold text-white">
               Tréningy a <span className="italic text-coral-soft">kontakt</span>
             </h2>
-            <div className="mt-5 space-y-2.5 text-sm text-white/80 sm:text-base">
-              <p className="font-semibold text-white">
+            <div className="mt-6 space-y-3 text-sm text-white/80 sm:text-base">
+              <p className="font-medium text-white">
                 {CLUB_CONTACT.organization}
               </p>
               <p>{CLUB_CONTACT.address}</p>
@@ -137,7 +143,7 @@ export function ClubPage() {
                 E-mail:{" "}
                 <a
                   href={`mailto:${CLUB_CONTACT.email}`}
-                  className="rounded-xs font-semibold text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
+                  className="rounded-xs font-medium text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
                 >
                   {CLUB_CONTACT.email}
                 </a>
@@ -148,7 +154,7 @@ export function ClubPage() {
                   href={CLUB_CONTACT.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xs font-semibold text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
+                  className="rounded-xs font-medium text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
                 >
                   {CLUB_CONTACT.instagramHandle}
                   <span className="sr-only"> (otvorí sa v novom okne)</span>
@@ -160,7 +166,7 @@ export function ClubPage() {
                   href={CLUB_CONTACT.webUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xs font-semibold text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
+                  className="rounded-xs font-medium text-coral-soft underline decoration-coral-soft/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-soft"
                 >
                   {CLUB_CONTACT.webLabel}
                   <span className="sr-only"> (otvorí sa v novom okne)</span>

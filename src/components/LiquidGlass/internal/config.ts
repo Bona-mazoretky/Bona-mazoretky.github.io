@@ -5,11 +5,11 @@ const CHROMATIC_DISPERSION =
   "inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber)";
 
 export const INNER_GLASS_STYLE: CSSProperties = {
-  boxShadow: `inset 1px 1px 1px rgba(255, 255, 255, 0.3), inset -1px -1px 1px rgba(255, 255, 255, 0.18), inset 0 4px 8px rgba(255, 255, 255, 0.03), inset 0 0 0 0.5px rgba(20, 18, 24, 0.11), ${CHROMATIC_DISPERSION}, 0 1px 2px rgba(20, 18, 24, 0.08), 0 4px 12px rgba(20, 18, 24, 0.06)`,
+  boxShadow: `inset 0 0 0 1px rgba(20, 18, 24, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.72), inset 0 -1.5px 0 rgba(20, 18, 24, 0.05), ${CHROMATIC_DISPERSION}`,
 };
 
 export const FILLED_GLASS_STYLE: CSSProperties = {
-  boxShadow: `inset 1px 1px 1px rgba(255, 255, 255, 0.36), inset -1px -1px 1px rgba(255, 255, 255, 0.2), inset 0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 1px 3px rgba(20, 18, 24, 0.12)`,
+  boxShadow: `inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.32), inset 0 -1.5px 0 rgba(0, 0, 0, 0.16)`,
 };
 
 export const glassFeel = {
