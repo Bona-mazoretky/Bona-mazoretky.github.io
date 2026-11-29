@@ -55,7 +55,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
               onPointerDown={preloadAllItems}
               onFocus={preloadAllItems}
               onClick={preloadAllItems}
-              className="size-11 bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
+              className="size-11 active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
             />
           }
         >
@@ -89,7 +89,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                   render={
                     <LiquidGlassButton
                       magnetic={false}
-                      className="size-11 bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
+                      className="size-11 active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
                     />
                   }
                 >
@@ -123,9 +123,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                         innerClassName="justify-between px-4"
                         className={cn(
                           "min-h-12 w-full text-base font-bold transition-colors active:scale-98 focus-visible:ring-primary focus-visible:ring-offset-paper",
-                          isActive
-                            ? "shadow-sm"
-                            : "bg-white/85! text-ink! hover:bg-white!",
+                          isActive && "shadow-sm",
                         )}
                       >
                         <span>{item.label}</span>

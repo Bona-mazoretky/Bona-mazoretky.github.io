@@ -210,7 +210,12 @@ export function resolveGlassSurfaceProps({
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
   );
 
-  let surfaceClasses = cn("bg-surface/60 text-text-primary", tint && "lg-glass-tinted");
+  let surfaceClasses = cn(
+    isFocusableControl
+      ? "lg-glass-surface"
+      : "bg-surface/60 text-text-primary",
+    tint && "lg-glass-tinted",
+  );
   if (variant === "filled") {
     surfaceClasses = "lg-glass-filled";
   } else if (variant === "tinted") {

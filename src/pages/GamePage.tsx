@@ -736,7 +736,7 @@ export function GamePage() {
               "relative min-h-11 overflow-hidden px-3.5 py-2 text-xs font-bold whitespace-nowrap focus-visible:ring-offset-canvas",
               confirmReset
                 ? "bg-rose-tint! hover:bg-rose-hover! text-primary! focus-visible:ring-primary"
-                : "bg-white! hover:bg-sand! text-navy! focus-visible:ring-navy",
+                : "text-navy! focus-visible:ring-navy",
             )}
           >
             {confirmReset && !shouldReduceMotion ? (

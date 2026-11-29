@@ -59,7 +59,7 @@ export function HomePage() {
                 onPointerDown={() => preloadRoute("/o-klube")}
                 onFocus={() => preloadRoute("/o-klube")}
                 onClick={(e) => handleSpaNav(e, "/o-klube")}
-                className="inline-flex min-h-11 items-center justify-center bg-white! hover:bg-paper-warm! text-ink! px-6 py-3 text-sm font-bold focus-visible:ring-ink focus-visible:ring-offset-paper"
+                className="inline-flex min-h-11 items-center justify-center px-6 py-3 text-sm font-bold focus-visible:ring-ink focus-visible:ring-offset-paper"
               >
                 O klube
               </LiquidGlassButton>

@@ -76,9 +76,7 @@ export function Navbar() {
                 onClick={(e) => handleSpaNav(e, item.path)}
                 className={cn(
                   "px-4 py-2 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-primary focus-visible:ring-offset-paper",
-                  isActive
-                    ? "shadow-sm"
-                    : "bg-white/80! text-ink! hover:bg-white!",
+                  isActive && "shadow-sm",
                 )}
               >
                 {item.label}

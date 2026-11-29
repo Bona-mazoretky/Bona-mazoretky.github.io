@@ -59,7 +59,7 @@ export function RouteErrorBoundary() {
           <LiquidGlassButton
             href="/"
             roundedClass="rounded-full"
-            className="bg-white/75 text-navy"
+            className="text-navy"
             innerClassName="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <Home className="size-4" aria-hidden="true" />

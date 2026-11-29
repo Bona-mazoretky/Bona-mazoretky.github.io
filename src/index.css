@@ -203,6 +203,23 @@ p {
 }
 
 /* LiquidGlass filled & tinted variants */
+.lg-glass-surface {
+  background-color: rgb(255 255 255 / 0.6);
+  color: var(--color-text-primary);
+  transition: background-color 200ms ease;
+}
+
+.lg-glass-surface:not(:disabled, [aria-disabled="true"]):active {
+  background-color: rgb(236 236 240 / 0.85);
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-glass-surface:not(:disabled, [aria-disabled="true"]):hover {
+    background-color: rgb(236 236 240 / 0.85);
+  }
+}
+
 .lg-glass-tinted {
   color: var(--lg-tint);
 }
