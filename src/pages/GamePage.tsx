@@ -786,7 +786,7 @@ export function GamePage() {
           />
 
           {/* 4 Directly Integrated Clickable & Droppable Sorting Bays */}
-          <div className="grid auto-rows-fr grid-cols-2 gap-1.5 border-t border-rule bg-paper-warm p-2 sm:grid-cols-4 sm:gap-2.5 sm:p-3">
+          <div className="grid auto-rows-fr grid-cols-2 gap-1.5 border-t border-rule bg-paper-warm p-2 md:grid-cols-4 md:gap-2.5 md:p-3">
             {GAME_CATEGORIES.map((category, idx) => {
               const placedIds = assignedByCategory[category.id];
               const progress = getCategoryProgress(
@@ -840,13 +840,13 @@ export function GamePage() {
                     magnetic={false}
                     onClick={() => handleSelectCategory(category.id)}
                     className={cn(
-                      "p-2 text-left transition-colors sm:p-3 focus-visible:ring-primary focus-visible:ring-offset-paper-warm size-full",
+                      "p-2 text-left transition-colors md:p-3 focus-visible:ring-primary focus-visible:ring-offset-paper-warm size-full",
                       getBaySurfaceClass(isDragTarget),
                     )}
-                    innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-1.5 text-left sm:gap-2"
+                    innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-1.5 text-left md:gap-2"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-1.5 border-b border-ink/10 pb-1 sm:pb-1.5">
+                      <div className="flex items-center justify-between gap-1.5 border-b border-ink/10 pb-1 md:pb-1.5">
                         <span className="inline-flex items-center gap-1.5">
                           <span
                             className={cn(
@@ -863,13 +863,13 @@ export function GamePage() {
                           {progress}/{CARDS_PER_CATEGORY}
                         </span>
                       </div>
-                      <span className="font-display mt-1 block text-xs font-bold leading-tight text-ink sm:mt-2 sm:min-h-9 sm:text-sm sm:leading-snug">
+                      <span className="font-display mt-1 block text-xs font-bold leading-tight text-ink md:mt-2 md:min-h-9 md:text-sm md:leading-snug">
                         {category.label}
                       </span>
                     </div>
 
-                    {/* Fixed 4-slot single-row tray on mobile (zero height growth) */}
-                    <div className="grid grid-cols-4 gap-1 sm:hidden">
+                    {/* Fixed 4-slot single-row tray on mobile/small screens (zero height growth) */}
+                    <div className="grid grid-cols-4 gap-1 md:hidden">
                       {slotIndices.map((slotIdx) => {
                         if (slotIdx >= placedIds.length) {
                           return (
@@ -895,7 +895,7 @@ export function GamePage() {
                               ease: EASE.out,
                             }}
                             className={cn(
-                              "font-mono-tech flex h-4.5 min-w-0 items-center justify-center rounded border border-rule text-nano font-semibold leading-none tracking-tight tabular-nums",
+                              "font-mono-tech flex h-4.5 min-w-0 items-center justify-center rounded border border-rule text-nano font-medium leading-none tracking-tight tabular-nums",
                               category.chipBgClass,
                             )}
                           >
@@ -905,8 +905,8 @@ export function GamePage() {
                       })}
                     </div>
 
-                    {/* Fixed 4-slot tray on sm+ */}
-                    <div className="hidden gap-1 sm:grid sm:grid-cols-1 sm:grid-rows-4">
+                    {/* Fixed 4-slot tray on md+ */}
+                    <div className="hidden gap-1 md:grid md:grid-cols-1 md:grid-rows-4">
                       {slotIndices.map((slotIdx) => {
                         if (slotIdx >= placedIds.length) {
                           return (
@@ -941,7 +941,7 @@ export function GamePage() {
                               #{String(id).padStart(2, "0")}
                             </span>
                             {placedCard ? (
-                              <span className="hidden truncate sm:inline">
+                              <span className="hidden truncate md:inline">
                                 · {placedCard.shortLabel}
                               </span>
                             ) : null}

@@ -426,8 +426,8 @@ export function RoboticArmWorkbench({
             ) : null}
           </g>
 
-          {/* 4 Drop Chute Alignment Guides along bottom edge (desktop/sm+ 4-column bay match) */}
-          <g className="hidden sm:block">
+          {/* 4 Drop Chute Alignment Guides along bottom edge (md+ 4-column bay match) */}
+          <g className="hidden md:block">
             {GAME_CATEGORIES.map((cat) => {
               const x = TRAY_DROP_X[cat.id];
               const accent = TRAY_ACCENT[cat.id];
