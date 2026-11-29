@@ -925,12 +925,16 @@ export function GamePage() {
                               duration: shouldReduceMotion ? 0.12 : 0.18,
                               ease: EASE.out,
                             }}
-                            className={cn(
-                              "font-mono-tech flex h-5 min-w-0 items-center justify-center rounded border border-rule font-medium leading-none tabular-nums",
-                              category.chipBgClass,
-                            )}
+                            className="block min-w-0"
                           >
-                            #{id}
+                            <StaticGlass
+                              as="span"
+                              roundedClass="rounded"
+                              className="flex h-5 w-full font-mono-tech leading-none tabular-nums"
+                              innerClassName="gap-0 font-medium"
+                            >
+                              #{id}
+                            </StaticGlass>
                           </motion.span>
                         );
                       })}
@@ -963,19 +967,23 @@ export function GamePage() {
                               duration: shouldReduceMotion ? 0.12 : 0.18,
                               ease: EASE.out,
                             }}
-                            className={cn(
-                              "inline-flex h-6 min-w-0 items-center gap-1 rounded border border-rule px-2 text-xs font-medium",
-                              category.chipBgClass,
-                            )}
+                            className="block min-w-0"
                           >
-                            <span className="font-mono-tech shrink-0 font-medium tabular-nums">
-                              #{id}
-                            </span>
-                            {placedCard ? (
-                              <span className="hidden truncate md:inline">
-                                · {placedCard.shortLabel}
+                            <StaticGlass
+                              as="span"
+                              roundedClass="rounded"
+                              className="flex h-6 w-full px-2 text-xs"
+                              innerClassName="justify-start gap-1 font-medium"
+                            >
+                              <span className="font-mono-tech shrink-0 font-medium tabular-nums">
+                                #{id}
                               </span>
-                            ) : null}
+                              {placedCard ? (
+                                <span className="hidden truncate md:inline">
+                                  · {placedCard.shortLabel}
+                                </span>
+                              ) : null}
+                            </StaticGlass>
                           </motion.span>
                         );
                       })}
