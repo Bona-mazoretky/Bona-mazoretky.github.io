@@ -876,7 +876,7 @@ export function GamePage() {
                             <span
                               key={`empty-mobile-${category.id}-${slotIdx}`}
                               aria-hidden="true"
-                              className="flex h-4.5 items-center justify-center rounded border border-dashed border-ink/15 bg-white/45"
+                              className="flex h-5 items-center justify-center rounded border border-dashed border-ink/15 bg-white/45"
                             />
                           );
                         }
@@ -895,7 +895,7 @@ export function GamePage() {
                               ease: EASE.out,
                             }}
                             className={cn(
-                              "font-mono-tech flex h-4.5 min-w-0 items-center justify-center rounded border border-rule text-nano font-medium leading-none tracking-tight tabular-nums",
+                              "font-mono-tech flex h-5 min-w-0 items-center justify-center rounded border border-rule text-nano font-medium leading-none tracking-tight tabular-nums",
                               category.chipBgClass,
                             )}
                           >
