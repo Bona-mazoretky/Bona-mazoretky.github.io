@@ -47,9 +47,9 @@ export function RouteErrorBoundary() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <LiquidGlassButton
             type="button"
+            variant="filled"
             onClick={() => window.location.reload()}
             roundedClass="rounded-full"
-            className="bg-crimson text-white"
             innerClassName="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             <RefreshCw className="size-4" aria-hidden="true" />

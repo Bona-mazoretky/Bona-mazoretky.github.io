@@ -135,6 +135,8 @@ export default function LiquidGlassMobile(
     style = DEFAULT_STYLE,
     springScale = false,
     roundedClass = "rounded-full",
+    variant = "glass",
+    tint,
     ref,
     ...domProps
   } = props;
@@ -216,6 +218,8 @@ export default function LiquidGlassMobile(
     className,
     innerClassName,
     roundedClass,
+    variant,
+    tint,
     tagStyle,
     animationProps: sharedAnimationProps,
     domProps,

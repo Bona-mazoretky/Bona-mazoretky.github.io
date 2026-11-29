@@ -67,6 +67,7 @@ export function Navbar() {
               <LiquidGlassButton
                 key={item.path}
                 href={item.path}
+                variant={isActive ? "filled" : "glass"}
                 aria-current={isActive ? "page" : undefined}
                 magneticStrength={0.015}
                 onPointerEnter={() => preloadRoute(item.path)}
@@ -76,8 +77,8 @@ export function Navbar() {
                 className={cn(
                   "px-4 py-2 text-sm font-bold whitespace-nowrap transition-colors focus-visible:ring-primary focus-visible:ring-offset-paper",
                   isActive
-                    ? "bg-primary! text-white! shadow-sm hover:bg-primary-hover!"
-                    : "border border-rule bg-white/80! text-ink! hover:bg-white!",
+                    ? "shadow-sm"
+                    : "bg-white/80! text-ink! hover:bg-white!",
                 )}
               >
                 {item.label}

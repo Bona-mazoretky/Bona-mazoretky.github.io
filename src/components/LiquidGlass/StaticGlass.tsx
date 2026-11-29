@@ -27,7 +27,7 @@ export function StaticGlass({
       draggable={false}
       style={style}
       className={cn(
-        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden bg-surface/35 text-text-primary backdrop-blur-sm backdrop-saturate-150 select-none [-webkit-user-drag:none] [user-drag:none] md:backdrop-blur-lg",
+        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden bg-surface/60 text-text-primary backdrop-blur-sm backdrop-saturate-150 select-none [-webkit-user-drag:none] [user-drag:none] md:backdrop-blur-lg",
         roundedClass,
         className,
       )}

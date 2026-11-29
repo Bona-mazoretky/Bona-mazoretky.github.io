@@ -55,7 +55,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
               onPointerDown={preloadAllItems}
               onFocus={preloadAllItems}
               onClick={preloadAllItems}
-              className="size-11 border border-rule bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
+              className="size-11 bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
             />
           }
         >
@@ -89,7 +89,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                   render={
                     <LiquidGlassButton
                       magnetic={false}
-                      className="size-11 border border-rule bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
+                      className="size-11 bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
                     />
                   }
                 >
@@ -112,6 +112,7 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                       <LiquidGlassButton
                         key={item.path}
                         href={item.path}
+                        variant={isActive ? "filled" : "glass"}
                         aria-current={isActive ? "page" : undefined}
                         magnetic={false}
                         roundedClass="rounded-2xl"
@@ -123,8 +124,8 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                         className={cn(
                           "min-h-12 w-full text-base font-bold transition-colors active:scale-98 focus-visible:ring-primary focus-visible:ring-offset-paper",
                           isActive
-                            ? "bg-primary! text-white! shadow-sm hover:bg-primary-hover!"
-                            : "border border-rule bg-white/85! text-ink! hover:bg-white!",
+                            ? "shadow-sm"
+                            : "bg-white/85! text-ink! hover:bg-white!",
                         )}
                       >
                         <span>{item.label}</span>

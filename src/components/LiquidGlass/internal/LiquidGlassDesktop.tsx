@@ -86,6 +86,8 @@ export default function LiquidGlassDesktop({
   roundedClass = "rounded-full",
   magnetic = false,
   magneticStrength = 0.02,
+  variant = "glass",
+  tint,
   ref,
   ...domProps
 }: Readonly<InteractiveGlassPropsWithRef>) {
@@ -223,6 +225,8 @@ export default function LiquidGlassDesktop({
     className,
     innerClassName,
     roundedClass,
+    variant,
+    tint,
     isHovered: physics.isHovered,
     tagStyle,
     animationProps: sharedAnimationProps,

@@ -35,6 +35,8 @@ interface StaticGlassProps extends Omit<
   roundedClass?: string;
 }
 
+export type GlassVariant = "glass" | "tinted" | "filled";
+
 /**
  * Interactive glass properties with physics and motion settings.
  */
@@ -51,6 +53,8 @@ interface InteractiveGlassProps extends Omit<StaticGlassProps, "as"> {
   springScale?: boolean;
   magnetic?: boolean;
   magneticStrength?: number;
+  variant?: GlassVariant;
+  tint?: string;
 }
 
 /**

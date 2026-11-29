@@ -40,11 +40,12 @@ export function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <LiquidGlassButton
                 href="/hra"
+                variant="filled"
                 onPointerEnter={() => preloadRoute("/hra")}
                 onPointerDown={() => preloadRoute("/hra")}
                 onFocus={() => preloadRoute("/hra")}
                 onClick={(e) => handleSpaNav(e, "/hra")}
-                className="inline-flex min-h-11 items-center justify-center bg-primary! hover:bg-primary-hover! text-white! px-6 py-3 text-sm font-bold focus-visible:ring-primary focus-visible:ring-offset-paper"
+                className="inline-flex min-h-11 items-center justify-center px-6 py-3 text-sm font-bold focus-visible:ring-primary focus-visible:ring-offset-paper"
               >
                 <span className="inline-flex items-center gap-2">
                   Spustiť hru
@@ -58,7 +59,7 @@ export function HomePage() {
                 onPointerDown={() => preloadRoute("/o-klube")}
                 onFocus={() => preloadRoute("/o-klube")}
                 onClick={(e) => handleSpaNav(e, "/o-klube")}
-                className="inline-flex min-h-11 items-center justify-center bg-white! hover:bg-paper-warm! text-ink! border border-ink px-6 py-3 text-sm font-bold focus-visible:ring-ink focus-visible:ring-offset-paper"
+                className="inline-flex min-h-11 items-center justify-center bg-white! hover:bg-paper-warm! text-ink! px-6 py-3 text-sm font-bold focus-visible:ring-ink focus-visible:ring-offset-paper"
               >
                 O klube
               </LiquidGlassButton>
@@ -206,7 +207,7 @@ export function HomePage() {
               springScale
               magnetic
               magneticStrength={0.012}
-              className="relative w-full flex-1 border border-rule bg-white! p-6 transition-colors hover:border-ink/30 sm:p-7"
+              className="relative w-full flex-1 bg-white! p-6 transition-colors sm:p-7"
               innerClassName="flex h-full flex-col justify-between gap-5"
             >
               <div className="flex items-start justify-between gap-6">

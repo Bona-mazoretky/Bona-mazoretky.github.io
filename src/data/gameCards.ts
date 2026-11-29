@@ -3,7 +3,7 @@ export type CategoryId = "costume" | "gymnastics" | "equipment" | "competition";
 export interface GameCategory {
   id: CategoryId;
   label: string;
-  bgClass: string;
+  tintColor: string;
   chipBgClass: string;
 }
 
@@ -18,25 +18,25 @@ export const GAME_CATEGORIES: readonly GameCategory[] = [
   {
     id: "costume",
     label: "Kostým",
-    bgClass: "!bg-[#FCE7F3]/85 hover:!bg-[#FCE7F3]",
+    tintColor: "#FCE7F3",
     chipBgClass: "bg-white/95 text-[#181A27]",
   },
   {
     id: "gymnastics",
     label: "Gymnastický prvok",
-    bgClass: "!bg-[#E0F2FE]/85 hover:!bg-[#E0F2FE]",
+    tintColor: "#E0F2FE",
     chipBgClass: "bg-white/95 text-[#181A27]",
   },
   {
     id: "equipment",
     label: "Náčinie",
-    bgClass: "!bg-[#FEF3C7]/85 hover:!bg-[#FEF3C7]",
+    tintColor: "#FEF3C7",
     chipBgClass: "bg-white/95 text-[#181A27]",
   },
   {
     id: "competition",
     label: "Súťaž",
-    bgClass: "!bg-[#DCFCE7]/85 hover:!bg-[#DCFCE7]",
+    tintColor: "#DCFCE7",
     chipBgClass: "bg-white/95 text-[#181A27]",
   },
 ] as const;

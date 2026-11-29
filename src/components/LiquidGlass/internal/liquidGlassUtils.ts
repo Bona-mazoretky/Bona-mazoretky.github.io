@@ -12,9 +12,10 @@ import { clamp, motion, type MotionStyle } from "motion/react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "../../../utils/cn";
 import { SPRING } from "../../../utils/springConfig";
-import { INNER_GLASS_STYLE } from "./config";
+import { FILLED_GLASS_STYLE, INNER_GLASS_STYLE } from "./config";
 import {
   DEFAULT_STYLE,
+  type GlassVariant,
   type LiquidGlassTagProps,
   type LiquidGlassAnimationProps,
   type LiquidGlassDomProps,
@@ -107,6 +108,8 @@ interface GlassSurfaceOptions {
   className?: string;
   innerClassName?: string;
   roundedClass?: string;
+  variant?: GlassVariant;
+  tint?: string;
   isHovered?: boolean;
   tagStyle?: CSSProperties | MotionStyle;
   animationProps?: LiquidGlassAnimationProps;
@@ -186,6 +189,8 @@ export function resolveGlassSurfaceProps({
   className = "",
   innerClassName = "",
   roundedClass = "rounded-full",
+  variant = "glass",
+  tint,
   isHovered = false,
   tagStyle = DEFAULT_STYLE,
   animationProps,
@@ -205,12 +210,26 @@ export function resolveGlassSurfaceProps({
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
   );
 
+  let surfaceClasses = cn("bg-surface/60 text-text-primary", tint && "lg-glass-tinted");
+  if (variant === "filled") {
+    surfaceClasses = "lg-glass-filled";
+  } else if (variant === "tinted") {
+    surfaceClasses = "lg-glass-tinted-surface";
+  }
+
   const baseClasses = cn(
-    "group relative isolate inline-flex items-center justify-center bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
+    "group relative isolate inline-flex items-center justify-center backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
+    surfaceClasses,
     cursorAndFocusClasses,
     roundedClass,
     className,
   );
+
+  const resolvedStyle = tint
+    ? ({ ...tagStyle, "--lg-tint": tint } as MotionStyle & {
+        "--lg-tint": string;
+      })
+    : tagStyle;
 
   const resolvedAs: GlassTagType = href ? "a" : as;
   const isInline =
@@ -223,7 +242,7 @@ export function resolveGlassSurfaceProps({
 
   const baseSurfaceProps: LiquidGlassTagProps = {
     className: baseClasses,
-    style: tagStyle,
+    style: resolvedStyle,
     "aria-label": ariaLabel,
     draggable: false,
   };
@@ -254,7 +273,7 @@ export function resolveGlassSurfaceProps({
     tagProps,
     contentClasses,
     borderActiveClasses,
-    innerGlassStyle: INNER_GLASS_STYLE,
+    innerGlassStyle: variant === "filled" ? FILLED_GLASS_STYLE : INNER_GLASS_STYLE,
   };
 }
 

@@ -125,18 +125,8 @@ function buildAutoQueue(
   return GAME_CARDS.filter((c) => !alreadyPlaced.has(c.id));
 }
 
-function getBaySurfaceClass(
-  isDragTarget: boolean,
-  isFull: boolean,
-  bgClass: string,
-): string {
-  if (isDragTarget) {
-    return "border-primary !bg-[#FFF5F6] ring-1 ring-primary";
-  }
-  if (isFull) {
-    return cn("border-rule", bgClass);
-  }
-  return cn("border-sand-border hover:border-navy/40", bgClass);
+function getBaySurfaceClass(isDragTarget: boolean): string {
+  return isDragTarget ? "ring-1 ring-primary" : "";
 }
 
 function getDeckCardSurfaceClass(
@@ -144,12 +134,12 @@ function getDeckCardSurfaceClass(
   isSelected: boolean,
 ): string {
   if (isAssigned) {
-    return "cursor-default border-sand-border !bg-sand/80 opacity-45";
+    return "cursor-default !bg-sand/80 opacity-45";
   }
   if (isSelected) {
-    return "border-primary !bg-[#FFF5F6] ring-2 ring-primary";
+    return "!bg-[#FFF5F6] ring-2 ring-primary";
   }
-  return "border-sand-border !bg-canvas hover:border-navy/40 hover:!bg-white";
+  return "!bg-canvas hover:!bg-white";
 }
 
 function sleep(ms: number): Promise<void> {
@@ -187,7 +177,7 @@ function CompletionSummaryCard({
     >
       <StaticGlass
         roundedClass="rounded-2xl"
-        className="mt-5 flex w-full border border-rule bg-white! p-5 sm:p-7"
+        className="mt-5 flex w-full bg-white! p-5 sm:p-7"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
@@ -201,8 +191,9 @@ function CompletionSummaryCard({
           </div>
 
           <LiquidGlassButton
+            variant="filled"
             onClick={onReset}
-            className="min-h-11 shrink-0 bg-primary! px-5 py-2.5 text-xs font-bold text-white! hover:bg-primary-hover! focus-visible:ring-primary focus-visible:ring-offset-white"
+            className="min-h-11 shrink-0 px-5 py-2.5 text-xs font-bold focus-visible:ring-primary focus-visible:ring-offset-white"
           >
             <span className="inline-flex items-center gap-1.5">
               <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -716,12 +707,12 @@ export function GamePage() {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <LiquidGlassButton
+            variant="filled"
+            tint={isAutoRunning ? "var(--color-navy)" : undefined}
             onClick={toggleAutoDemo}
             className={cn(
               "min-h-11 px-3.5 py-2 text-xs font-bold whitespace-nowrap focus-visible:ring-primary focus-visible:ring-offset-canvas",
-              isAutoRunning
-                ? "bg-navy! hover:bg-navy-border! text-white!"
-                : "bg-primary! hover:bg-primary-hover! text-white! shadow-primary-glow",
+              !isAutoRunning && "shadow-primary-glow",
             )}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -744,8 +735,8 @@ export function GamePage() {
             className={cn(
               "relative min-h-11 overflow-hidden px-3.5 py-2 text-xs font-bold whitespace-nowrap focus-visible:ring-offset-canvas",
               confirmReset
-                ? "bg-rose-tint! hover:bg-rose-hover! text-primary! border border-primary focus-visible:ring-primary"
-                : "bg-white! hover:bg-sand! text-navy! border border-navy focus-visible:ring-navy",
+                ? "bg-rose-tint! hover:bg-rose-hover! text-primary! focus-visible:ring-primary"
+                : "bg-white! hover:bg-sand! text-navy! focus-visible:ring-navy",
             )}
           >
             {confirmReset && !shouldReduceMotion ? (
@@ -802,7 +793,6 @@ export function GamePage() {
                 assignedByCategory,
                 category.id,
               );
-              const isFull = progress === CARDS_PER_CATEGORY;
               const isShaking = shakingCategory === category.id;
               const isDragTarget = dragOverCategory === category.id;
               const slotIndices = [0, 1, 2, 3] as const;
@@ -842,14 +832,16 @@ export function GamePage() {
                   <InteractiveGlass
                     as="button"
                     type="button"
+                    variant="tinted"
+                    tint={isDragTarget ? "#FFF5F6" : category.tintColor}
                     ariaLabel={`Priehradka ${idx + 1}: ${category.label}, ${progress} z ${CARDS_PER_CATEGORY}`}
                     roundedClass="rounded-xl"
                     springScale={!completed && !isAutoRunning}
                     magnetic={false}
                     onClick={() => handleSelectCategory(category.id)}
                     className={cn(
-                      "border p-2.5 text-left transition-colors sm:p-3 focus-visible:ring-primary focus-visible:ring-offset-paper-warm size-full",
-                      getBaySurfaceClass(isDragTarget, isFull, category.bgClass),
+                      "p-2.5 text-left transition-colors sm:p-3 focus-visible:ring-primary focus-visible:ring-offset-paper-warm size-full",
+                      getBaySurfaceClass(isDragTarget),
                     )}
                     innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-2 text-left"
                   >
@@ -1013,7 +1005,7 @@ export function GamePage() {
                     roundedClass="rounded-xl"
                     onClick={() => handleSelectCard(card.id)}
                     className={cn(
-                      "min-h-26 w-full border p-2 transition-colors lg:h-full focus-visible:ring-primary focus-visible:ring-offset-white",
+                      "min-h-26 w-full p-2 transition-colors lg:h-full focus-visible:ring-primary focus-visible:ring-offset-white",
                       getDeckCardSurfaceClass(isAssigned, isSelected),
                     )}
                     innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-1.5"
@@ -1070,7 +1062,7 @@ export function GamePage() {
       {/* Educational Context Card: Robotická ruka + Scene2Model */}
       <StaticGlass
         roundedClass="rounded-2xl"
-        className="mt-5 flex w-full border border-rule bg-white! p-5 sm:p-6"
+        className="mt-5 flex w-full bg-white! p-5 sm:p-6"
       >
         <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
           Ako funguje fyzická simulácia{" "}
