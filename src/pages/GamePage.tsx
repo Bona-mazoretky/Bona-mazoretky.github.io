@@ -869,7 +869,7 @@ export function GamePage() {
                     </div>
 
                     {/* Fixed 4-slot single-row tray on mobile/small screens (zero height growth) */}
-                    <div className="grid grid-cols-4 gap-1 md:hidden">
+                    <div className="grid grid-cols-4 gap-1 text-nano md:hidden">
                       {slotIndices.map((slotIdx) => {
                         if (slotIdx >= placedIds.length) {
                           return (
@@ -895,7 +895,7 @@ export function GamePage() {
                               ease: EASE.out,
                             }}
                             className={cn(
-                              "font-mono-tech flex h-5 min-w-0 items-center justify-center rounded border border-rule text-nano font-medium leading-none tracking-tight tabular-nums",
+                              "font-mono-tech flex h-5 min-w-0 items-center justify-center rounded border border-rule font-medium leading-none tracking-tight tabular-nums",
                               category.chipBgClass,
                             )}
                           >
