@@ -30,8 +30,8 @@
   --color-emerald-deep: #15803d;
   --color-rose-tint: #fef2f2;
   --color-rose-hover: #fee2e2;
-  --color-dispersion-cyan: rgba(14, 165, 233, 0.14);
-  --color-dispersion-amber: rgba(245, 158, 11, 0.12);
+  --color-dispersion-cyan: rgba(14, 165, 233, 0.06);
+  --color-dispersion-amber: rgba(245, 158, 11, 0.05);
   --tracking-snug: -0.02em;
   --tracking-tighter-display: -0.03em;
   --tracking-eyebrow: 0.04em;
