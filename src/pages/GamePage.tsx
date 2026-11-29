@@ -148,6 +148,26 @@ function getDeckCardSurfaceClass(
   return "";
 }
 
+function commitCardToCategory(
+  prev: AssignedByCategory,
+  categoryId: CategoryId,
+  cardId: number,
+): AssignedByCategory {
+  if (prev[categoryId].includes(cardId)) return prev;
+  return {
+    ...prev,
+    [categoryId]: [...prev[categoryId], cardId],
+  };
+}
+
+function findNextUnassignedCard(assigned: AssignedByCategory) {
+  const assignedIds = new Set<number>();
+  for (const list of Object.values(assigned)) {
+    for (const id of list) assignedIds.add(id);
+  }
+  return GAME_CARDS.find((c) => !assignedIds.has(c.id)) ?? null;
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -314,15 +334,15 @@ export function GamePage() {
   const [robotTargetCategory, setRobotTargetCategory] =
     useState<CategoryId | null>(null);
   const [isAutoRunning, setIsAutoRunning] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
+  const [undoSnapshot, setUndoSnapshot] = useState<PersistedGameState | null>(
+    null,
+  );
 
   // Monotonic cancellation token for async animation sequences (manual + auto)
   const runTokenRef = useRef(0);
   const assignedRef = useRef<AssignedByCategory>(
     initialState.assignedByCategory,
   );
-  // Buffer 1 keypress during isBusy so rapid 1-4 sorting isn't silently dropped
-  const bufferedKeyCategoryRef = useRef<CategoryId | null>(null);
 
   useEffect(() => {
     assignedRef.current = assignedByCategory;
@@ -330,7 +350,6 @@ export function GamePage() {
 
   const cancelRunningAnimations = useCallback(() => {
     runTokenRef.current += 1;
-    setIsBusy(false);
   }, []);
 
   useEffect(() => {
@@ -349,6 +368,12 @@ export function GamePage() {
     const timer = window.setTimeout(() => setConfirmReset(false), 3500);
     return () => window.clearTimeout(timer);
   }, [confirmReset]);
+
+  useEffect(() => {
+    if (!undoSnapshot) return;
+    const timer = window.setTimeout(() => setUndoSnapshot(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [undoSnapshot]);
 
   useEffect(() => {
     return () => {
@@ -380,6 +405,7 @@ export function GamePage() {
       if (!card) return;
       const token = ++runTokenRef.current;
 
+      setShakingCategory(null);
       setSelectedCardId(card.id);
       setRobotCardId(card.id);
       setRobotTargetCategory(null);
@@ -401,11 +427,12 @@ export function GamePage() {
 
   const handleSelectCard = useCallback(
     (cardId: number) => {
-      if (isAutoRunning || isBusy || assignedCardIds.has(cardId)) return;
+      if (isAutoRunning || assignedCardIds.has(cardId)) return;
       setConfirmReset(false);
+      setUndoSnapshot(null);
       void loadCardOntoPad(cardId, true);
     },
-    [assignedCardIds, isAutoRunning, isBusy, loadCardOntoPad],
+    [assignedCardIds, isAutoRunning, loadCardOntoPad],
   );
 
   const assignCardManual = useCallback(
@@ -415,41 +442,36 @@ export function GamePage() {
       if (!card || !categoryObj) return;
 
       const token = ++runTokenRef.current;
-      setIsBusy(true);
       setConfirmReset(false);
+      setUndoSnapshot(null);
+      setShakingCategory(null);
 
       if (isCorrect) {
+        const nextAssigned = commitCardToCategory(
+          assignedRef.current,
+          categoryId,
+          card.id,
+        );
+        assignedRef.current = nextAssigned;
+        setAssignedByCategory(nextAssigned);
+
+        const nextRemaining = findNextUnassignedCard(nextAssigned);
+        setSelectedCardId(nextRemaining?.id ?? null);
+
         setRobotCardId(card.id);
         setRobotTargetCategory(categoryId);
         setRobotPhase("placing");
         setStatusState({
-          text: `Ruka prenáša S2M-${String(card.id).padStart(2, "0")} (${card.label}) do priehradky ${categoryObj.label}…`,
+          text: `Uložené: S2M-${String(card.id).padStart(2, "0")} (${card.label}) → ${categoryObj.label}.`,
         });
 
-        // Wait for the rigid IK arm to visibly arrive over the target bay before dropping
         await sleep(460);
         if (runTokenRef.current !== token) return;
 
-        const nextAssignedIds = new Set(assignedCardIds);
-        nextAssignedIds.add(card.id);
-
-        setAssignedByCategory((prev) => {
-          if (prev[categoryId].includes(card.id)) return prev;
-          return {
-            ...prev,
-            [categoryId]: [...prev[categoryId], card.id],
-          };
-        });
-
-        const nextRemaining = GAME_CARDS.find((c) => !nextAssignedIds.has(c.id));
-
         if (!nextRemaining) {
-          bufferedKeyCategoryRef.current = null;
-          setSelectedCardId(null);
           setRobotPhase("idle");
           setRobotCardId(null);
           setRobotTargetCategory(null);
-          setIsBusy(false);
           setStatusState({
             text:
               errors === 0
@@ -459,14 +481,6 @@ export function GamePage() {
           return;
         }
 
-        setStatusState({
-          text: `Uložené: S2M-${String(card.id).padStart(2, "0")} (${card.label}) → ${categoryObj.label}.`,
-        });
-
-        await sleep(180);
-        if (runTokenRef.current !== token) return;
-
-        setIsBusy(false);
         void loadCardOntoPad(nextRemaining.id, false);
         return;
       }
@@ -487,14 +501,13 @@ export function GamePage() {
       setShakingCategory((curr) => (curr === categoryId ? null : curr));
       setRobotPhase("carrying");
       setRobotTargetCategory(null);
-      setIsBusy(false);
     },
-    [assignedCardIds, errors, loadCardOntoPad],
+    [errors, loadCardOntoPad],
   );
 
   const handleSelectCategory = useCallback(
     (categoryId: CategoryId) => {
-      if (isAutoRunning || isBusy || completed) return;
+      if (isAutoRunning || completed) return;
 
       if (selectedCardId === null) {
         const firstUnassigned = GAME_CARDS.find(
@@ -513,13 +526,12 @@ export function GamePage() {
       assignCardManual,
       completed,
       isAutoRunning,
-      isBusy,
       loadCardOntoPad,
       selectedCardId,
     ],
   );
 
-  // Keyboard shortcuts 1-4 for fast tactile sorting while watching the arm (with 1-key buffer during isBusy)
+  // Keyboard shortcuts 1-4 for fast tactile sorting while watching the arm
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -537,36 +549,33 @@ export function GamePage() {
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < GAME_CATEGORIES.length) {
         e.preventDefault();
-        const categoryId = GAME_CATEGORIES[idx].id;
-        if (isBusy) {
-          bufferedKeyCategoryRef.current = categoryId;
-          return;
-        }
-        handleSelectCategory(categoryId);
+        handleSelectCategory(GAME_CATEGORIES[idx].id);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [completed, handleSelectCategory, isAutoRunning, isBusy]);
-
-  useEffect(() => {
-    if (
-      !isBusy &&
-      !isAutoRunning &&
-      !completed &&
-      bufferedKeyCategoryRef.current
-    ) {
-      const nextCat = bufferedKeyCategoryRef.current;
-      bufferedKeyCategoryRef.current = null;
-      handleSelectCategory(nextCat);
-    }
-  }, [completed, handleSelectCategory, isAutoRunning, isBusy]);
+  }, [completed, handleSelectCategory, isAutoRunning]);
 
   const handleReset = useCallback(() => {
     cancelRunningAnimations();
-    bufferedKeyCategoryRef.current = null;
     setConfirmReset(false);
     setIsAutoRunning(false);
+    const hasProgress =
+      Object.values(assignedRef.current).some((list) => list.length > 0) ||
+      errors > 0;
+    setUndoSnapshot(
+      hasProgress
+        ? {
+            assignedByCategory: {
+              costume: [...assignedRef.current.costume],
+              gymnastics: [...assignedRef.current.gymnastics],
+              equipment: [...assignedRef.current.equipment],
+              competition: [...assignedRef.current.competition],
+            },
+            errors,
+          }
+        : null,
+    );
     const freshAssigned = cloneInitialAssigned();
     setAssignedByCategory(freshAssigned);
     assignedRef.current = freshAssigned;
@@ -578,10 +587,35 @@ export function GamePage() {
     setRobotTargetCategory(null);
     setRobotPhase("carrying");
     setStatusState({
-      text: "Hra resetovaná. Kartička č. 1 (Mostík) je pripravená, vyber priehradku pod rukou.",
+      text: "Hra resetovaná. Kartička č. 1 (Mostík) je pripravená.",
       showKeyHint: true,
     });
-  }, [cancelRunningAnimations]);
+  }, [cancelRunningAnimations, errors]);
+
+  const handleUndoReset = useCallback(() => {
+    if (!undoSnapshot) return;
+    cancelRunningAnimations();
+    const restored = undoSnapshot.assignedByCategory;
+    setAssignedByCategory(restored);
+    assignedRef.current = restored;
+    setErrors(undoSnapshot.errors);
+    setUndoSnapshot(null);
+    setConfirmReset(false);
+    setShakingCategory(null);
+
+    const restoredIds = new Set<number>();
+    for (const list of Object.values(restored)) {
+      for (const id of list) restoredIds.add(id);
+    }
+    const nextCard = GAME_CARDS.find((c) => !restoredIds.has(c.id)) ?? null;
+    setSelectedCardId(nextCard?.id ?? null);
+    setRobotCardId(nextCard?.id ?? null);
+    setRobotTargetCategory(null);
+    setRobotPhase(nextCard ? "carrying" : "idle");
+    setStatusState({
+      text: "Reset vrátený späť.",
+    });
+  }, [cancelRunningAnimations, undoSnapshot]);
 
   const handleResetClick = useCallback(() => {
     if ((totalAssigned > 0 || errors > 0) && !confirmReset) {
@@ -594,10 +628,9 @@ export function GamePage() {
   // Clean sequential async loop for Auto mode (Scan -> Grip -> Carry to Bay -> Drop -> Next)
   const runAutoSequence = useCallback(async (startFromEmpty: boolean) => {
     const token = ++runTokenRef.current;
-    bufferedKeyCategoryRef.current = null;
     setConfirmReset(false);
+    setUndoSnapshot(null);
     setIsAutoRunning(true);
-    setIsBusy(true);
 
     const queue = buildAutoQueue(assignedRef.current, startFromEmpty);
     setStatusState({
@@ -651,15 +684,14 @@ export function GamePage() {
     setRobotTargetCategory(null);
     setRobotPhase("idle");
     setIsAutoRunning(false);
-    setIsBusy(false);
     setStatusState({
       text: "Auto-simulácia dokončená: robotická ruka roztriedila všetkých 16 kartičiek.",
     });
   }, []);
 
   const toggleAutoDemo = useCallback(() => {
-    bufferedKeyCategoryRef.current = null;
     setConfirmReset(false);
+    setUndoSnapshot(null);
     if (isAutoRunning) {
       cancelRunningAnimations();
       setIsAutoRunning(false);
@@ -754,21 +786,12 @@ export function GamePage() {
             tint={confirmReset ? "var(--color-rose-tint)" : undefined}
             onClick={handleResetClick}
             className={cn(
-              "relative min-h-11 overflow-hidden px-4 py-2 text-xs font-medium whitespace-nowrap focus-visible:ring-offset-canvas",
+              "min-h-11 px-4 py-2 text-xs font-medium whitespace-nowrap focus-visible:ring-offset-canvas",
               confirmReset
                 ? "text-primary focus-visible:ring-primary"
                 : "text-navy focus-visible:ring-navy",
             )}
           >
-            {confirmReset && !shouldReduceMotion ? (
-              <motion.span
-                aria-hidden="true"
-                initial={{ scaleX: 1 }}
-                animate={{ scaleX: 0 }}
-                transition={{ duration: 3.5, ease: "linear" }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary"
-              />
-            ) : null}
             <motion.span
               key={confirmReset ? "confirm" : "idle"}
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 2 }}
@@ -848,7 +871,7 @@ export function GamePage() {
                   onDrop={(e) => {
                     e.preventDefault();
                     setDragOverCategory(null);
-                    if (isAutoRunning || isBusy) return;
+                    if (isAutoRunning) return;
                     const raw = e.dataTransfer.getData("text/plain");
                     const droppedId = Number(raw);
                     if (Number.isInteger(droppedId) && droppedId > 0) {
@@ -1004,6 +1027,17 @@ export function GamePage() {
               {statusState.text}
             </span>
 
+            {undoSnapshot ? (
+              <LiquidGlassButton
+                variant="tinted"
+                tint="var(--color-rose-tint)"
+                onClick={handleUndoReset}
+                className="h-7 shrink-0 px-2.5 text-xs font-semibold text-primary focus-visible:ring-primary focus-visible:ring-offset-paper-warm"
+              >
+                Späť
+              </LiquidGlassButton>
+            ) : null}
+
             <div className="font-mono-tech flex shrink-0 items-center gap-3 whitespace-nowrap text-xs font-medium tabular-nums">
               <span className="text-ink">
                 {totalAssigned}/{TOTAL_GAME_CARDS}
@@ -1042,9 +1076,9 @@ export function GamePage() {
                 <div
                   key={card.id}
                   className="w-24 shrink-0 snap-start lg:h-full lg:w-auto"
-                  draggable={!isAssigned && !isAutoRunning && !isBusy}
+                  draggable={!isAssigned && !isAutoRunning}
                   onDragStart={(e) => {
-                    if (isAssigned || isAutoRunning || isBusy) return;
+                    if (isAssigned || isAutoRunning) return;
                     e.dataTransfer.setData("text/plain", String(card.id));
                     handleSelectCard(card.id);
                   }}
@@ -1054,10 +1088,10 @@ export function GamePage() {
                     type="button"
                     variant="tinted"
                     tint={getDeckCardTint(isAssigned, isSelected)}
-                    aria-disabled={isAssigned || isAutoRunning || isBusy}
+                    aria-disabled={isAssigned || isAutoRunning}
                     ariaLabel={`Kartička ${card.id}: ${card.label}${isAssigned ? " (zaradená)" : ""}`}
                     aria-pressed={isSelected}
-                    springScale={!isAssigned && !isAutoRunning && !isBusy}
+                    springScale={!isAssigned && !isAutoRunning}
                     magnetic={false}
                     roundedClass="rounded-lg"
                     onClick={() => handleSelectCard(card.id)}
