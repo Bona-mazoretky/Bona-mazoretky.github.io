@@ -27,12 +27,19 @@ export function ClubPage() {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl bg-white">
-            <img
-              src="/images/club-parade.jpg"
-              alt="Mažoretky BONA pri vystúpení v meste"
-              className="aspect-16/10 w-full object-cover"
-            />
+          <div className="overflow-hidden rounded-2xl bg-blush">
+            <picture>
+              <source srcSet="/images/club-parade.webp" type="image/webp" />
+              <img
+                src="/images/club-parade.jpg"
+                alt="Mažoretky BONA pri vystúpení v meste"
+                width={1376}
+                height={768}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-16/10 w-full object-cover"
+              />
+            </picture>
           </div>
         </div>
       </section>

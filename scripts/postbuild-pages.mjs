@@ -9,11 +9,13 @@ const ROUTES = [
     routePath: "/",
     outputFile: "index.html",
     title: "Mažoretky BONA · Považská Bystrica",
+    preloadImage: "/images/hero-banner.webp",
   },
   {
     routePath: "/o-klube",
     outputFile: "o-klube.html",
     title: "O klube | Mažoretky BONA",
+    preloadImage: "/images/club-parade.webp",
   },
   {
     routePath: "/uspechy",
@@ -27,13 +29,19 @@ const ROUTES = [
   },
 ];
 
-function applyRouteMetadata(html, { routePath, title }) {
+function applyRouteMetadata(html, { routePath, title, preloadImage }) {
   const canonicalUrl = `${SITE_ORIGIN}${routePath}`;
   const withTitle = html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
-  return withTitle.replace(
-    "</head>",
-    `    <link rel="canonical" href="${canonicalUrl}" />\n  </head>`,
-  );
+  const extraHeadTags = [
+    preloadImage
+      ? `    <link rel="preload" as="image" type="image/webp" href="${preloadImage}" fetchpriority="high" />`
+      : null,
+    `    <link rel="canonical" href="${canonicalUrl}" />`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return withTitle.replace("</head>", `${extraHeadTags}\n  </head>`);
 }
 
 const baseHtml = fs.readFileSync(path.join(DIST_DIR, "index.html"), "utf-8");

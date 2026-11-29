@@ -2,6 +2,11 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { RootLayout } from "./components/RootLayout";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 import { HomePage } from "./pages/HomePage";
+import {
+  loadAchievementsPage,
+  loadClubPage,
+  loadGamePage,
+} from "./utils/routePreload";
 
 const router = createBrowserRouter([
   {
@@ -12,18 +17,18 @@ const router = createBrowserRouter([
       { index: true, Component: HomePage },
       {
         path: "o-klube",
-        lazy: () => import("./pages/ClubPage").then((m) => ({ Component: m.ClubPage })),
+        lazy: () => loadClubPage().then((m) => ({ Component: m.ClubPage })),
       },
       {
         path: "uspechy",
         lazy: () =>
-          import("./pages/AchievementsPage").then((m) => ({
+          loadAchievementsPage().then((m) => ({
             Component: m.AchievementsPage,
           })),
       },
       {
         path: "hra",
-        lazy: () => import("./pages/GamePage").then((m) => ({ Component: m.GamePage })),
+        lazy: () => loadGamePage().then((m) => ({ Component: m.GamePage })),
       },
       { path: "*", element: <Navigate to="/" replace /> },
     ],

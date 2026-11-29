@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { InteractiveGlass } from "../components/LiquidGlass/Glass";
 import { LiquidGlassButton } from "../components/LiquidGlass/Button";
 import { ThreadsBackground } from "../components/ThreadsBackground";
+import { preloadRoute } from "../utils/routePreload";
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -39,6 +40,9 @@ export function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <LiquidGlassButton
                 href="/hra"
+                onPointerEnter={() => preloadRoute("/hra")}
+                onPointerDown={() => preloadRoute("/hra")}
+                onFocus={() => preloadRoute("/hra")}
                 onClick={(e) => handleSpaNav(e, "/hra")}
                 className="inline-flex min-h-11 items-center justify-center bg-primary! hover:bg-primary-hover! text-white! px-6 py-3 text-sm font-bold focus-visible:ring-primary focus-visible:ring-offset-paper"
               >
@@ -50,6 +54,9 @@ export function HomePage() {
 
               <LiquidGlassButton
                 href="/o-klube"
+                onPointerEnter={() => preloadRoute("/o-klube")}
+                onPointerDown={() => preloadRoute("/o-klube")}
+                onFocus={() => preloadRoute("/o-klube")}
                 onClick={(e) => handleSpaNav(e, "/o-klube")}
                 className="inline-flex min-h-11 items-center justify-center bg-white! hover:bg-paper-warm! text-ink! border border-ink px-6 py-3 text-sm font-bold focus-visible:ring-ink focus-visible:ring-offset-paper"
               >
@@ -65,11 +72,18 @@ export function HomePage() {
           </div>
 
           <div className="relative overflow-hidden rounded-2xl bg-primary">
-            <img
-              src="/images/hero-banner.jpg"
-              alt="BONA Majorettes Považská Bystrica"
-              className="aspect-video w-full object-cover object-center"
-            />
+            <picture>
+              <source srcSet="/images/hero-banner.webp" type="image/webp" />
+              <img
+                src="/images/hero-banner.jpg"
+                alt="BONA Majorettes Považská Bystrica"
+                width={1376}
+                height={768}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-video w-full object-cover object-center"
+              />
+            </picture>
           </div>
         </div>
       </section>
@@ -125,6 +139,9 @@ export function HomePage() {
 
               <Link
                 to="/hra"
+                onPointerEnter={() => preloadRoute("/hra")}
+                onPointerDown={() => preloadRoute("/hra")}
+                onFocus={() => preloadRoute("/hra")}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary-hover stretched-link after:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
               >
                 <span>Hrať simuláciu</span>
@@ -172,6 +189,9 @@ export function HomePage() {
                 </span>
                 <Link
                   to="/uspechy"
+                  onPointerEnter={() => preloadRoute("/uspechy")}
+                  onPointerDown={() => preloadRoute("/uspechy")}
+                  onFocus={() => preloadRoute("/uspechy")}
                   className="inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-primary hover:text-primary-hover stretched-link after:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-blush"
                 >
                   <span>Zobraziť výsledky</span>
@@ -217,6 +237,9 @@ export function HomePage() {
                 </span>
                 <Link
                   to="/o-klube"
+                  onPointerEnter={() => preloadRoute("/o-klube")}
+                  onPointerDown={() => preloadRoute("/o-klube")}
+                  onFocus={() => preloadRoute("/o-klube")}
                   className="inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-primary hover:text-primary-hover stretched-link after:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                 >
                   <span>Spoznajte súbor</span>

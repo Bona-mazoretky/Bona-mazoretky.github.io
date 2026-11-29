@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { useIsMobile } from "../hooks/useMediaQuery";
 import { cn } from "../utils/cn";
+import { preloadRoute } from "../utils/routePreload";
 
 export interface NavItem {
   readonly path: string;
@@ -23,6 +24,12 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
   const navigate = useNavigate();
 
   const isOpen = open && isMobile;
+
+  function preloadAllItems() {
+    for (const item of items) {
+      preloadRoute(item.path);
+    }
+  }
 
   function handleSpaNav(e: MouseEvent<HTMLElement>, path: string) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -44,6 +51,10 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
           render={
             <LiquidGlassButton
               magnetic={false}
+              onPointerEnter={preloadAllItems}
+              onPointerDown={preloadAllItems}
+              onFocus={preloadAllItems}
+              onClick={preloadAllItems}
               className="size-11 border border-rule bg-white/85! text-ink! active:scale-95 focus-visible:ring-primary focus-visible:ring-offset-paper"
             />
           }
@@ -57,11 +68,17 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
             <Drawer.Popup className="mobile-nav-popup">
               <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
                 <div className="flex items-center gap-2.5">
-                  <img
-                    src="/images/pompom-emblem.jpg"
-                    alt=""
-                    className="size-8 rounded-full border border-rule bg-white object-contain p-0.5"
-                  />
+                  <picture>
+                    <source srcSet="/images/pompom-emblem.webp" type="image/webp" />
+                    <img
+                      src="/images/pompom-emblem.jpg"
+                      alt=""
+                      width={32}
+                      height={32}
+                      decoding="async"
+                      className="size-8 rounded-full border border-rule bg-white object-contain p-0.5"
+                    />
+                  </picture>
                   <Drawer.Title className="font-display text-lg font-extrabold tracking-tight text-ink">
                     BONA
                   </Drawer.Title>
@@ -98,6 +115,9 @@ export function MobileNavDrawer({ items, currentPath }: MobileNavDrawerProps) {
                         aria-current={isActive ? "page" : undefined}
                         magnetic={false}
                         roundedClass="rounded-2xl"
+                        onPointerEnter={() => preloadRoute(item.path)}
+                        onPointerDown={() => preloadRoute(item.path)}
+                        onFocus={() => preloadRoute(item.path)}
                         onClick={(e) => handleSpaNav(e, item.path)}
                         innerClassName="justify-between px-4"
                         className={cn(

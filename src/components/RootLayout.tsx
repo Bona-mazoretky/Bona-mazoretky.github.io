@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { preloadAllSubpagesIdle } from "../utils/routePreload";
 
 const ROUTE_TITLES: Readonly<Record<string, string>> = {
   "/": "Mažoretky BONA · Považská Bystrica",
@@ -18,6 +19,8 @@ export function RootLayout() {
     document.title =
       ROUTE_TITLES[pathname] ?? "Mažoretky BONA · Považská Bystrica";
   }, [pathname]);
+
+  useEffect(() => preloadAllSubpagesIdle(), []);
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-navy">
