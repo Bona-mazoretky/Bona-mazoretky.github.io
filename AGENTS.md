@@ -7,7 +7,7 @@
 - **Glass theme tokens**: `LiquidGlass` relies on `--color-surface`, `--color-text-primary`, `--color-dispersion-cyan`, and `--color-dispersion-amber` defined in `src/index.css`.
 
 ## UI Primitives
-- **Buttons, links, cards, containers, tabs, badges, or clickable surfaces**: read and follow `.agents/rules/liquid-glass.md`. Use `LiquidGlassButton`, `InteractiveGlass`, `StaticGlass`, `Tabs`, and `DraggableTabs` with named imports from `src/components/LiquidGlass/` instead of raw `<button>`, card `<div>`, or custom tab markup.
+- **LiquidGlass everywhere**: Default to `LiquidGlass` primitives (`LiquidGlassButton`, `InteractiveGlass`, `StaticGlass`, `Tabs`, `DraggableTabs`) for every surface that can use them — buttons, CTA links, cards, badges, pills, toolbars, modals, containers, tabs, and clickable surfaces — using named imports from `src/components/LiquidGlass/`. Read and follow `.agents/rules/liquid-glass.md` before creating or modifying any UI surface.
 - **Class merging**: use `cn()` from `src/utils/cn.ts` for conditional Tailwind classes.
 
 ## Verification
