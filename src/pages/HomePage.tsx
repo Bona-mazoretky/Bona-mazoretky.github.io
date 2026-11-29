@@ -133,25 +133,10 @@ export function HomePage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5">
+            <div className="border-t border-white/12 pt-5">
               <span className="font-mono-tech text-xs font-bold text-white/70">
                 MANUÁLNY AJ AUTO REŽIM · 4 KATEGÓRIE
               </span>
-
-              <LiquidGlassButton
-                href="/hra"
-                variant="filled"
-                onPointerEnter={() => preloadRoute("/hra")}
-                onPointerDown={() => preloadRoute("/hra")}
-                onFocus={() => preloadRoute("/hra")}
-                onClick={(e) => handleSpaNav(e, "/hra")}
-                className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 text-sm font-bold focus-visible:ring-sun focus-visible:ring-offset-ink"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  Hrať simuláciu
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </span>
-              </LiquidGlassButton>
             </div>
           </InteractiveGlass>
 
