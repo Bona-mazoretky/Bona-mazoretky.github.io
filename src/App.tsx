@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 import { RootLayout } from "./components/RootLayout";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 import { HomePage } from "./pages/HomePage";
@@ -30,7 +30,12 @@ const router = createBrowserRouter([
         path: "hra",
         lazy: () => loadGamePage().then((m) => ({ Component: m.GamePage })),
       },
-      { path: "*", element: <Navigate to="/" replace /> },
+      {
+        path: "*",
+        loader: () => {
+          throw new Response("Not Found", { status: 404 });
+        },
+      },
     ],
   },
 ]);
