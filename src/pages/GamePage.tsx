@@ -958,11 +958,11 @@ export function GamePage() {
           </div>
 
           {/* Warm Light Status Ticker + Telemetry inside Workbench */}
-          <div className="flex min-h-11 flex-col items-start justify-between gap-1.5 border-t border-rule bg-paper-warm px-3.5 py-2.5 text-xs font-medium text-ink sm:h-11 sm:flex-row sm:flex-nowrap sm:items-center sm:gap-3 sm:px-4 sm:py-0">
+          <div className="flex min-h-11 flex-col items-start justify-between gap-1.5 border-t border-rule bg-paper-warm px-3.5 py-2.5 text-xs font-medium text-ink md:h-11 md:flex-row md:flex-nowrap md:items-center md:gap-3 md:px-4 md:py-0">
             <span
               role="status"
               aria-live={statusState.quiet ? "off" : "polite"}
-              className="min-w-0 flex-1 leading-snug sm:truncate"
+              className="min-w-0 flex-1 leading-snug md:truncate"
             >
               {statusState.text}
             </span>
