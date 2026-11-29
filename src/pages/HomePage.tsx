@@ -138,16 +138,20 @@ export function HomePage() {
                 MANUÁLNY AJ AUTO REŽIM · 4 KATEGÓRIE
               </span>
 
-              <Link
-                to="/hra"
+              <LiquidGlassButton
+                href="/hra"
+                variant="filled"
                 onPointerEnter={() => preloadRoute("/hra")}
                 onPointerDown={() => preloadRoute("/hra")}
                 onFocus={() => preloadRoute("/hra")}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary-hover stretched-link after:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+                onClick={(e) => handleSpaNav(e, "/hra")}
+                className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 text-sm font-bold focus-visible:ring-sun focus-visible:ring-offset-ink"
               >
-                <span>Hrať simuláciu</span>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
+                <span className="inline-flex items-center gap-1.5">
+                  Hrať simuláciu
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </span>
+              </LiquidGlassButton>
             </div>
           </InteractiveGlass>
 
