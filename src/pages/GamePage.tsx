@@ -786,7 +786,7 @@ export function GamePage() {
           />
 
           {/* 4 Directly Integrated Clickable & Droppable Sorting Bays */}
-          <div className="grid auto-rows-fr grid-cols-2 gap-2 border-t border-rule bg-paper-warm p-2.5 sm:grid-cols-4 sm:gap-2.5 sm:p-3">
+          <div className="grid auto-rows-fr grid-cols-2 gap-1.5 border-t border-rule bg-paper-warm p-2 sm:grid-cols-4 sm:gap-2.5 sm:p-3">
             {GAME_CATEGORIES.map((category, idx) => {
               const placedIds = assignedByCategory[category.id];
               const progress = getCategoryProgress(
@@ -840,13 +840,13 @@ export function GamePage() {
                     magnetic={false}
                     onClick={() => handleSelectCategory(category.id)}
                     className={cn(
-                      "p-2.5 text-left transition-colors sm:p-3 focus-visible:ring-primary focus-visible:ring-offset-paper-warm size-full",
+                      "p-2 text-left transition-colors sm:p-3 focus-visible:ring-primary focus-visible:ring-offset-paper-warm size-full",
                       getBaySurfaceClass(isDragTarget),
                     )}
-                    innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-2 text-left"
+                    innerClassName="flex h-full w-full flex-col items-stretch justify-between gap-1.5 text-left sm:gap-2"
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-1.5 border-b border-ink/10 pb-1.5">
+                      <div className="flex items-center justify-between gap-1.5 border-b border-ink/10 pb-1 sm:pb-1.5">
                         <span className="inline-flex items-center gap-1.5">
                           <span
                             className={cn(
@@ -863,37 +863,47 @@ export function GamePage() {
                           {progress}/{CARDS_PER_CATEGORY}
                         </span>
                       </div>
-                      <span className="font-display mt-2 block min-h-8 text-xs font-bold leading-snug text-ink sm:min-h-9 sm:text-sm">
+                      <span className="font-display mt-1 block text-xs font-bold leading-tight text-ink sm:mt-2 sm:min-h-9 sm:text-sm sm:leading-snug">
                         {category.label}
                       </span>
                     </div>
 
-                    {/* Compact placed-card chips on mobile */}
-                    {placedIds.length > 0 ? (
-                      <div className="flex flex-wrap gap-1 sm:hidden">
-                        {placedIds.map((id) => (
+                    {/* Fixed 4-slot single-row tray on mobile (zero height growth) */}
+                    <div className="grid grid-cols-4 gap-1 sm:hidden">
+                      {slotIndices.map((slotIdx) => {
+                        if (slotIdx >= placedIds.length) {
+                          return (
+                            <span
+                              key={`empty-mobile-${category.id}-${slotIdx}`}
+                              aria-hidden="true"
+                              className="flex h-5 items-center justify-center rounded border border-dashed border-ink/15 bg-white/45"
+                            />
+                          );
+                        }
+                        const id = placedIds[slotIdx];
+                        return (
                           <motion.span
                             key={id}
                             initial={
                               shouldReduceMotion
                                 ? { opacity: 0 }
-                                : { opacity: 0, scale: 0.95, y: -4 }
+                                : { opacity: 0, scale: 0.92 }
                             }
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
                             transition={{
                               duration: shouldReduceMotion ? 0.12 : 0.18,
                               ease: EASE.out,
                             }}
                             className={cn(
-                              "font-mono-tech inline-flex h-5 items-center rounded border border-rule px-1.5 text-xs font-bold tabular-nums",
+                              "font-mono-tech flex h-5 min-w-0 items-center justify-center rounded border border-rule text-micro font-bold tracking-tight tabular-nums",
                               category.chipBgClass,
                             )}
                           >
                             #{String(id).padStart(2, "0")}
                           </motion.span>
-                        ))}
-                      </div>
-                    ) : null}
+                        );
+                      })}
+                    </div>
 
                     {/* Fixed 4-slot tray on sm+ */}
                     <div className="hidden gap-1 sm:grid sm:grid-cols-1 sm:grid-rows-4">
