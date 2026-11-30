@@ -5,7 +5,7 @@ const CHROMATIC_DISPERSION =
   "inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber)";
 
 export const INNER_GLASS_STYLE: CSSProperties = {
-  boxShadow: `inset 0 0 0 1px rgba(20, 18, 24, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.72), inset 0 -1.5px 0 rgba(20, 18, 24, 0.05), ${CHROMATIC_DISPERSION}`,
+  boxShadow: `inset 0 0 0 1px rgba(20, 18, 24, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.72), ${CHROMATIC_DISPERSION}`,
 };
 
 export const FILLED_GLASS_STYLE: CSSProperties = {

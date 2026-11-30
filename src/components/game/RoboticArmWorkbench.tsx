@@ -265,7 +265,7 @@ export function RoboticArmWorkbench({
   return (
     <div className="flex flex-1 flex-col bg-white text-navy">
       {/* Warm Editorial Instrument Header */}
-      <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-border bg-sand px-4 py-2">
         <div className="flex shrink-0 items-center gap-2">
           <span
             aria-hidden="true"
@@ -282,7 +282,7 @@ export function RoboticArmWorkbench({
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2 font-mono-tech text-xs text-slate-muted sm:gap-3">
+        <div className="flex flex-nowrap items-center justify-end gap-2 font-mono-tech text-xs text-slate-muted sm:gap-3">
           <span className="shrink-0 whitespace-nowrap font-medium text-navy">
             {PHASE_LABEL[phase]}
           </span>
@@ -376,7 +376,7 @@ export function RoboticArmWorkbench({
               fontWeight="600"
               fontFamily="JetBrains Mono, monospace"
             >
-              Kamera · Scene2Model
+              Kamera
             </text>
           </g>
 
@@ -429,8 +429,8 @@ export function RoboticArmWorkbench({
             ) : null}
           </g>
 
-          {/* 4 Drop Chute Alignment Guides along bottom edge (md+ 4-column bay match) */}
-          <g className="hidden md:block">
+          {/* 4 Drop Chute Alignment Guides along bottom edge */}
+          <g>
             {GAME_CATEGORIES.map((cat) => {
               const x = TRAY_DROP_X[cat.id];
               const accent = TRAY_ACCENT[cat.id];

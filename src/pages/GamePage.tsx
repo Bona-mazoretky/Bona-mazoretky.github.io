@@ -1067,7 +1067,7 @@ export function GamePage() {
             </span>
           </div>
 
-          <div className="scrollbar-none flex touch-pan-x snap-x snap-mandatory gap-2 overflow-x-auto bg-paper/60 p-2 [&::-webkit-scrollbar]:hidden lg:grid lg:flex-1 lg:auto-rows-fr lg:grid-cols-4 lg:gap-2 lg:overflow-visible lg:p-2">
+          <div className="scrollbar-none flex touch-pan-x snap-x snap-mandatory scroll-px-2 gap-2 overflow-x-auto bg-paper/60 p-2 [&::-webkit-scrollbar]:hidden lg:grid lg:flex-1 lg:auto-rows-fr lg:grid-cols-4 lg:gap-2 lg:overflow-visible lg:p-2">
             {GAME_CARDS.map((card) => {
               const isAssigned = assignedCardIds.has(card.id);
               const isSelected = selectedCardId === card.id;
